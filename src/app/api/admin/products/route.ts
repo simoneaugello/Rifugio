@@ -1,8 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { dbAll, dbRun } from '@/lib/db';
 import { checkAdminAuth } from '@/lib/adminAuth';
-import { writeFile } from 'fs/promises';
-import path from 'path';
+import { saveOptimizedImage } from '@/lib/imageUpload';
 
 export async function GET(request: NextRequest) {
   const authError = checkAdminAuth(request);
@@ -45,12 +44,7 @@ export async function POST(request: NextRequest) {
     const savedImages: string[] = [];
     for (const image of images) {
       if (image && image.size > 0) {
-        const bytes = await image.arrayBuffer();
-        const buffer = Buffer.from(bytes);
-        const safeName = `${Date.now()}-${image.name.replace(/[^a-zA-Z0-9.]/g, '_')}`;
-        const uploadPath = path.join(process.cwd(), 'public', 'uploads', safeName);
-        await writeFile(uploadPath, buffer);
-        const imageUrl = `/uploads/${safeName}`;
+        const imageUrl = await saveOptimizedImage(image);
         savedImages.push(imageUrl);
         await dbRun('INSERT INTO product_media (product_id, url, sort_order) VALUES (?, ?, ?)', [productId, imageUrl, savedImages.length - 1]);
       }

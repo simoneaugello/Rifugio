@@ -1,8 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { dbAll, dbRun } from '@/lib/db';
 import { checkAdminAuth } from '@/lib/adminAuth';
-import { writeFile } from 'fs/promises';
-import path from 'path';
+import { saveOptimizedImage } from '@/lib/imageUpload';
 
 interface EventRow {
   id: number; title: string; description: string; date: string; time: string;
@@ -68,12 +67,7 @@ export async function POST(req: NextRequest) {
     let cover_image: string | null = null;
     const file = formData.get('cover_image') as File | null;
     if (file && file.size > 0) {
-      const bytes = await file.arrayBuffer();
-      const buffer = Buffer.from(bytes);
-      const safeName = `${Date.now()}-${file.name.replace(/[^a-zA-Z0-9.]/g, '_')}`;
-      const uploadPath = path.join(process.cwd(), 'public', 'uploads', safeName);
-      await writeFile(uploadPath, buffer);
-      cover_image = `/uploads/${safeName}`;
+      cover_image = await saveOptimizedImage(file);
     }
 
     const result = await dbRun(

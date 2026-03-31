@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { dbRun, dbGet, dbAll } from '@/lib/db';
 import { checkAdminAuth } from '@/lib/adminAuth';
-import { writeFile, unlink } from 'fs/promises';
+import { unlink } from 'fs/promises';
 import path from 'path';
+import { saveOptimizedImage } from '@/lib/imageUpload';
 
 export async function PUT(
   request: NextRequest,
@@ -58,12 +59,7 @@ export async function PUT(
     // 3. Add new images
     for (const image of newImages) {
       if (image && image.size > 0) {
-        const bytes = await image.arrayBuffer();
-        const buffer = Buffer.from(bytes);
-        const safeName = `${Date.now()}-${image.name.replace(/[^a-zA-Z0-9.]/g, '_')}`;
-        const uploadPath = path.join(process.cwd(), 'public', 'uploads', safeName);
-        await writeFile(uploadPath, buffer);
-        const imageUrl = `/uploads/${safeName}`;
+        const imageUrl = await saveOptimizedImage(image);
         await dbRun('INSERT INTO product_media (product_id, url, sort_order) VALUES (?, ?, ?)', [id, imageUrl, nextOrder]);
         nextOrder += 1;
       }

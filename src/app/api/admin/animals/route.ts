@@ -1,8 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { dbAll, dbRun } from '@/lib/db';
 import { checkAdminAuth } from '@/lib/adminAuth';
-import { writeFile } from 'fs/promises';
-import path from 'path';
+import { saveOptimizedImage } from '@/lib/imageUpload';
 
 interface Animal {
   id: number;
@@ -90,12 +89,7 @@ export async function POST(request: NextRequest) {
 
     for (const file of files) {
       if (file.size > 0) {
-        const bytes = await file.arrayBuffer();
-        const buffer = Buffer.from(bytes);
-        const safeName = `${Date.now()}-${file.name.replace(/[^a-zA-Z0-9.]/g, '_')}`;
-        const uploadPath = path.join(process.cwd(), 'public', 'uploads', safeName);
-        await writeFile(uploadPath, buffer);
-        const url = `/uploads/${safeName}`;
+        const url = await saveOptimizedImage(file);
         uploadedUrls.push(url);
         if (!cover) cover = url;
       }

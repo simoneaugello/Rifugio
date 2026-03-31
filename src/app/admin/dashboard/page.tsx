@@ -619,9 +619,9 @@ export default function AdminDashboard() {
                       <p className="text-sm font-semibold text-slate-typography">Nuove immagini (ordina prima di salvare)</p>
                       <div className="space-y-2">
                         {animalNewImages.map((file, idx) => (
-                          <div key={`${file.name}-${idx}`} className="border rounded-xl p-3 flex items-center justify-between gap-3">
-                            <span className="text-sm text-slate-typography truncate">{file.name}</span>
-                            <div className="flex items-center gap-2">
+                          <div key={`${file.name}-${idx}`} className="border rounded-xl p-2 flex items-center gap-3">
+                            <img src={URL.createObjectURL(file)} className="w-16 h-16 rounded-lg object-cover flex-shrink-0" />
+                            <div className="ml-auto flex items-center gap-2">
                               <button type="button" onClick={() => setAnimalNewImages((prev) => moveItem(prev, idx, idx - 1))} className="p-1 border rounded-lg"><ArrowUp size={14} /></button>
                               <button type="button" onClick={() => setAnimalNewImages((prev) => moveItem(prev, idx, idx + 1))} className="p-1 border rounded-lg"><ArrowDown size={14} /></button>
                               <button type="button" onClick={() => setAnimalNewImages((prev) => prev.filter((_, i) => i !== idx))} className="px-2 py-1 text-xs rounded-lg bg-red-50 text-red-600">Rimuovi</button>
@@ -692,10 +692,10 @@ export default function AdminDashboard() {
                         {productNewImages.map((file, idx) => (
                           <div
                             key={`${file.name}-${idx}`}
-                            className="border rounded-xl p-3 flex items-center justify-between gap-3"
+                            className="border rounded-xl p-2 flex items-center gap-3"
                           >
-                            <span className="text-sm text-slate-typography truncate">{file.name}</span>
-                            <div className="flex items-center gap-2">
+                            <img src={URL.createObjectURL(file)} className="w-16 h-16 rounded-lg object-cover flex-shrink-0" />
+                            <div className="ml-auto flex items-center gap-2">
                               <button
                                 type="button"
                                 onClick={() => setProductNewImages((prev) => moveItem(prev, idx, idx - 1))}
