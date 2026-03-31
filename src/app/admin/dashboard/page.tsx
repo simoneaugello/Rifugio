@@ -1,0 +1,675 @@
+'use client';
+
+import React, { useCallback, useEffect, useState } from 'react';
+import {
+  adminCreateAnimal, adminDeleteAnimal, adminFetchAnimals, adminUpdateAnimal,
+  adminCreateEvent, adminDeleteEvent, adminFetchEvents, adminUpdateEvent,
+  adminCreateProduct, adminDeleteProduct, adminFetchProducts, adminUpdateProduct,
+  adminDeleteContact, adminFetchContacts,
+  type Animal, type ContactRequest, type Event, type Product
+} from '@/lib/api';
+import {
+  ArrowDown, ArrowUp, Calendar, Dog, Edit, LayoutDashboard, LogOut, MessageSquare, Plus, ShoppingBag, Trash2, X
+} from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { cn } from '@/lib/utils';
+import { format } from 'date-fns';
+
+type Tab = 'animali' | 'prodotti' | 'eventi' | 'contatti';
+type FormTab = Exclude<Tab, 'contatti'>;
+type FormMode = 'create' | 'edit';
+
+export default function AdminDashboard() {
+  const [activeTab, setActiveTab] = useState<Tab>('animali');
+  const [animals, setAnimals] = useState<Animal[]>([]);
+  const [products, setProducts] = useState<Product[]>([]);
+  const [events, setEvents] = useState<Event[]>([]);
+  const [contacts, setContacts] = useState<ContactRequest[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [token, setToken] = useState<string | null>(null);
+  const [formError, setFormError] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [showForm, setShowForm] = useState(false);
+  const [formType, setFormType] = useState<FormTab>('animali');
+  const [formMode, setFormMode] = useState<FormMode>('create');
+  const [editingId, setEditingId] = useState<number | null>(null);
+  const [animalForm, setAnimalForm] = useState({
+    name: '',
+    species: '',
+    breed: '',
+    age: '',
+    birth_date: '',
+    sex: '',
+    sterilized: false,
+    health_booklet: false,
+    microchip: false,
+    health_issues: '',
+    diet: '',
+    past_history: '',
+    status: 'Disponibile',
+    size: '',
+  });
+  const [productForm, setProductForm] = useState({
+    name: '',
+    price: '',
+    description: '',
+  });
+  const [eventForm, setEventForm] = useState({
+    title: '',
+    description: '',
+    date: '',
+    time: '',
+    location: '',
+    activities: '',
+    booking_info: '',
+    booking_phone: '',
+    is_past: false,
+  });
+  const [animalNewImages, setAnimalNewImages] = useState<File[]>([]);
+  const [animalExistingImages, setAnimalExistingImages] = useState<string[]>([]);
+  const [animalRemovedImages, setAnimalRemovedImages] = useState<string[]>([]);
+  const [productNewImages, setProductNewImages] = useState<File[]>([]);
+  const [productExistingImages, setProductExistingImages] = useState<string[]>([]);
+  const [productRemovedImages, setProductRemovedImages] = useState<string[]>([]);
+  const [eventNewCover, setEventNewCover] = useState<File | null>(null);
+  const [eventExistingCover, setEventExistingCover] = useState<string>('');
+  const [eventRemoveCover, setEventRemoveCover] = useState(false);
+  const router = useRouter();
+
+  const resetForms = () => {
+    setAnimalForm({
+      name: '',
+      species: '',
+      breed: '',
+      age: '',
+      birth_date: '',
+      sex: '',
+      sterilized: false,
+      health_booklet: false,
+      microchip: false,
+      health_issues: '',
+      diet: '',
+      past_history: '',
+      status: 'Disponibile',
+      size: '',
+    });
+    setProductForm({ name: '', price: '', description: '' });
+    setEventForm({
+      title: '',
+      description: '',
+      date: '',
+      time: '',
+      location: '',
+      activities: '',
+      booking_info: '',
+      booking_phone: '',
+      is_past: false,
+    });
+    setAnimalNewImages([]);
+    setAnimalExistingImages([]);
+    setAnimalRemovedImages([]);
+    setProductNewImages([]);
+    setProductExistingImages([]);
+    setProductRemovedImages([]);
+    setEventNewCover(null);
+    setEventExistingCover('');
+    setEventRemoveCover(false);
+  };
+
+  const moveItem = <T,>(arr: T[], from: number, to: number): T[] => {
+    if (to < 0 || to >= arr.length) return arr;
+    const copy = [...arr];
+    const [moved] = copy.splice(from, 1);
+    copy.splice(to, 0, moved);
+    return copy;
+  };
+
+  useEffect(() => {
+    const t = localStorage.getItem('adminToken');
+    if (!t) {
+      router.push('/admin');
+      return;
+    }
+    setToken(t);
+  }, [router]);
+
+  const loadData = useCallback(async () => {
+    if (!token) return;
+    setLoading(true);
+    try {
+      if (activeTab === 'animali') setAnimals(await adminFetchAnimals(token));
+      if (activeTab === 'prodotti') setProducts(await adminFetchProducts(token));
+      if (activeTab === 'eventi') setEvents(await adminFetchEvents(token));
+      if (activeTab === 'contatti') setContacts(await adminFetchContacts(token));
+    } catch (err) {
+      console.error(err);
+      localStorage.removeItem('adminToken');
+      router.push('/admin');
+    } finally {
+      setLoading(false);
+    }
+  }, [activeTab, router, token]);
+
+  useEffect(() => {
+    loadData();
+  }, [loadData]);
+
+  const handleDelete = async (id: number) => {
+    if (!confirm('Sei sicuro di voler eliminare questo elemento?')) return;
+    try {
+      if (activeTab === 'animali') {
+        await adminDeleteAnimal(token!, id);
+        setAnimals(prev => prev.filter(a => a.id !== id));
+      } else if (activeTab === 'prodotti') {
+        await adminDeleteProduct(token!, id);
+        setProducts(prev => prev.filter(p => p.id !== id));
+      } else if (activeTab === 'eventi') {
+        await adminDeleteEvent(token!, id);
+        setEvents(prev => prev.filter(e => e.id !== id));
+      } else if (activeTab === 'contatti') {
+        await adminDeleteContact(token!, id);
+        setContacts(prev => prev.filter(c => c.id !== id));
+      }
+    } catch (err) {
+      alert('Errore durante l\'eliminazione');
+    }
+  };
+
+  const handleLogout = () => {
+    localStorage.removeItem('adminToken');
+    router.push('/admin');
+  };
+
+  const openCreateForm = () => {
+    if (activeTab === 'contatti') return;
+    resetForms();
+    setFormError(null);
+    setEditingId(null);
+    setFormMode('create');
+    setFormType(activeTab);
+    setShowForm(true);
+  };
+
+  const openEditForm = (item: Animal | Product | Event) => {
+    if (activeTab === 'contatti') return;
+    resetForms();
+    setFormError(null);
+    setFormMode('edit');
+    setFormType(activeTab);
+    setEditingId(item.id);
+
+    if (activeTab === 'animali') {
+      const a = item as Animal;
+      setAnimalForm({
+        name: a.name || '',
+        species: a.species || '',
+        breed: a.breed || '',
+        age: a.age || '',
+        birth_date: a.birth_date || '',
+        sex: a.sex || '',
+        sterilized: !!a.sterilized,
+        health_booklet: !!a.health_booklet,
+        microchip: !!a.microchip,
+        health_issues: a.health_issues || '',
+        diet: a.diet || '',
+        past_history: a.past_history || '',
+        status: a.status || 'Disponibile',
+        size: a.size || '',
+      });
+      setAnimalExistingImages(a.images || []);
+      setAnimalRemovedImages([]);
+      setAnimalNewImages([]);
+    }
+    if (activeTab === 'prodotti') {
+      const p = item as Product;
+      setProductForm({
+        name: p.name || '',
+        price: p.price || '',
+        description: p.description || '',
+      });
+      setProductExistingImages(p.images || []);
+      setProductRemovedImages([]);
+      setProductNewImages([]);
+    }
+    if (activeTab === 'eventi') {
+      const e = item as Event;
+      setEventForm({
+        title: e.title || '',
+        description: e.description || '',
+        date: e.date ? e.date.slice(0, 10) : '',
+        time: e.time || '',
+        location: e.location || '',
+        activities: (e.activities || []).join(', '),
+        booking_info: e.booking_info || '',
+        booking_phone: e.booking_phone || '',
+        is_past: !!e.is_past,
+      });
+      setEventExistingCover(e.cover_image || '');
+      setEventRemoveCover(false);
+      setEventNewCover(null);
+    }
+    setShowForm(true);
+  };
+
+  const closeForm = () => {
+    setShowForm(false);
+    setFormError(null);
+    setIsSubmitting(false);
+    setEditingId(null);
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!token) return;
+    setFormError(null);
+    setIsSubmitting(true);
+    try {
+      if (formType === 'animali') {
+        const fd = new FormData();
+        Object.entries(animalForm).forEach(([key, value]) => fd.append(key, String(value)));
+        for (const file of animalNewImages) fd.append('images', file);
+        if (formMode === 'create') await adminCreateAnimal(token, fd);
+        else if (editingId) {
+          fd.append('removed_images', JSON.stringify(animalRemovedImages));
+          fd.append('ordered_existing_images', JSON.stringify(animalExistingImages));
+          await adminUpdateAnimal(token, editingId, fd);
+        }
+      }
+
+      if (formType === 'prodotti') {
+        const fd = new FormData();
+        Object.entries(productForm).forEach(([key, value]) => fd.append(key, String(value)));
+        for (const file of productNewImages) fd.append('images', file);
+        if (formMode === 'create') await adminCreateProduct(token, fd);
+        else if (editingId) {
+          fd.append('removed_images', JSON.stringify(productRemovedImages));
+          fd.append('ordered_existing_images', JSON.stringify(productExistingImages));
+          await adminUpdateProduct(token, editingId, fd);
+        }
+      }
+
+      if (formType === 'eventi') {
+        const fd = new FormData();
+        fd.append('title', eventForm.title);
+        fd.append('description', eventForm.description);
+        fd.append('date', eventForm.date);
+        fd.append('time', eventForm.time);
+        fd.append('location', eventForm.location);
+        fd.append('activities', eventForm.activities);
+        fd.append('booking_info', eventForm.booking_info);
+        fd.append('booking_phone', eventForm.booking_phone);
+        fd.append('is_past', String(eventForm.is_past));
+        if (eventNewCover) fd.append('cover_image', eventNewCover);
+        if (formMode === 'create') await adminCreateEvent(token, fd);
+        else if (editingId) {
+          fd.append('existing_cover', eventRemoveCover ? '' : eventExistingCover);
+          await adminUpdateEvent(token, editingId, fd);
+        }
+      }
+
+      closeForm();
+      await loadData();
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Errore durante il salvataggio';
+      setFormError(message);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const sidebarItems = [
+    { id: 'animali', label: 'Animali', icon: Dog },
+    { id: 'prodotti', label: 'Negozio', icon: ShoppingBag },
+    { id: 'eventi', label: 'Eventi', icon: Calendar },
+    { id: 'contatti', label: 'Messaggi', icon: MessageSquare },
+  ];
+
+  return (
+    <div className="min-h-screen bg-soft-gray flex">
+      {/* Sidebar */}
+      <aside className="w-80 bg-white border-r border-stone-200 flex flex-col sticky top-0 h-screen z-40 shadow-sm">
+        <div className="p-8">
+          <div className="flex items-center gap-3 text-primary font-black text-xl mb-10 tracking-tight">
+            <LayoutDashboard size={28} />
+            <span>Vagabondo<span className="text-slate-typography">Admin</span></span>
+          </div>
+          
+          <nav className="space-y-2">
+            {sidebarItems.map(item => (
+              <button
+                key={item.id}
+                onClick={() => setActiveTab(item.id as Tab)}
+                className={cn(
+                  "w-full flex items-center gap-4 px-6 py-4 rounded-2xl font-bold transition-all text-left group",
+                  activeTab === item.id 
+                    ? "bg-primary text-white shadow-lg shadow-primary/20" 
+                    : "text-slate-typography/50 hover:bg-soft-gray hover:text-slate-typography"
+                )}
+              >
+                <item.icon size={22} className={cn(activeTab === item.id ? "text-white" : "group-hover:text-primary")} />
+                {item.label}
+              </button>
+            ))}
+          </nav>
+        </div>
+
+        <div className="mt-auto p-8 border-t border-stone-100">
+          <button 
+            onClick={handleLogout}
+            className="w-full flex items-center gap-4 px-6 py-4 rounded-2xl font-bold text-red-500 hover:bg-red-50 transition-all text-left"
+          >
+            <LogOut size={22} /> Logout
+          </button>
+        </div>
+      </aside>
+
+      {/* Main Content */}
+      <main className="flex-grow p-12">
+        <header className="flex justify-between items-center mb-12">
+          <div>
+            <h1 className="text-4xl font-bold text-slate-typography font-serif capitalize">{activeTab}</h1>
+            <p className="text-slate-typography/50 font-medium">Gestione contenuti del sito</p>
+          </div>
+          
+          {activeTab !== 'contatti' && (
+            <button onClick={openCreateForm} className="bg-primary hover:bg-primary-hover text-white px-8 py-4 rounded-2xl font-black shadow-lg shadow-primary/20 flex items-center gap-2 transition-all active:scale-95">
+              <Plus size={20} /> Aggiungi {sidebarItems.find(i => i.id === activeTab)?.label}
+            </button>
+          )}
+        </header>
+
+        {loading ? (
+          <div className="flex items-center justify-center h-96">
+            <div className="animate-spin rounded-full h-12 w-12 border-4 border-primary border-t-transparent" />
+          </div>
+        ) : (
+          <div className="bg-white rounded-[2.5rem] shadow-sm border border-stone-100 overflow-hidden">
+            <div className="overflow-x-auto">
+              <table className="w-full text-left">
+                <thead className="bg-soft-gray/50 border-b border-stone-100">
+                  <tr>
+                    {activeTab === 'animali' && (
+                      <>
+                        <th className="px-8 py-5 text-xs font-black uppercase text-slate-typography/40 tracking-widest">Nome</th>
+                        <th className="px-8 py-5 text-xs font-black uppercase text-slate-typography/40 tracking-widest">Specie/Razza</th>
+                        <th className="px-8 py-5 text-xs font-black uppercase text-slate-typography/40 tracking-widest">Stato</th>
+                        <th className="px-8 py-5 text-xs font-black uppercase text-slate-typography/40 tracking-widest text-right">Azioni</th>
+                      </>
+                    )}
+                    {activeTab === 'prodotti' && (
+                      <>
+                        <th className="px-8 py-5 text-xs font-black uppercase text-slate-typography/40 tracking-widest">Prodotto</th>
+                        <th className="px-8 py-5 text-xs font-black uppercase text-slate-typography/40 tracking-widest">Prezzo</th>
+                        <th className="px-8 py-5 text-xs font-black uppercase text-slate-typography/40 tracking-widest text-right">Azioni</th>
+                      </>
+                    )}
+                    {activeTab === 'eventi' && (
+                      <>
+                        <th className="px-8 py-5 text-xs font-black uppercase text-slate-typography/40 tracking-widest">Evento</th>
+                        <th className="px-8 py-5 text-xs font-black uppercase text-slate-typography/40 tracking-widest">Data</th>
+                        <th className="px-8 py-5 text-xs font-black uppercase text-slate-typography/40 tracking-widest text-right">Azioni</th>
+                      </>
+                    )}
+                    {activeTab === 'contatti' && (
+                      <>
+                        <th className="px-8 py-5 text-xs font-black uppercase text-slate-typography/40 tracking-widest">Contatto</th>
+                        <th className="px-8 py-5 text-xs font-black uppercase text-slate-typography/40 tracking-widest">Messaggio</th>
+                        <th className="px-8 py-5 text-xs font-black uppercase text-slate-typography/40 tracking-widest">Tipo</th>
+                        <th className="px-8 py-5 text-xs font-black uppercase text-slate-typography/40 tracking-widest">Data</th>
+                        <th className="px-8 py-5 text-xs font-black uppercase text-slate-typography/40 tracking-widest text-right">Azioni</th>
+                      </>
+                    )}
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-stone-50">
+                  {activeTab === 'animali' && animals.map(a => (
+                    <tr key={a.id} className="hover:bg-soft-gray/30 transition-colors">
+                      <td className="px-8 py-6">
+                        <div className="flex items-center gap-4">
+                          <img src={a.cover_image || '/img/placeholder-pet.jpg'} className="w-12 h-12 rounded-xl object-cover" />
+                          <span className="font-bold text-slate-typography">{a.name}</span>
+                        </div>
+                      </td>
+                      <td className="px-8 py-6 text-slate-typography/60 font-medium">{a.species} - {a.breed}</td>
+                      <td className="px-8 py-6">
+                        <span className="px-3 py-1 bg-primary/10 text-primary rounded-full text-xs font-black uppercase">
+                          {a.status}
+                        </span>
+                      </td>
+                      <td className="px-8 py-6 text-right space-x-2">
+                        <button onClick={() => openEditForm(a)} className="p-2 text-slate-typography/30 hover:text-primary transition-colors"><Edit size={20} /></button>
+                        <button onClick={() => handleDelete(a.id)} className="p-2 text-slate-typography/30 hover:text-red-500 transition-colors"><Trash2 size={20} /></button>
+                      </td>
+                    </tr>
+                  ))}
+                  
+                  {activeTab === 'contatti' && contacts.map(c => (
+                    <tr key={c.id} className="hover:bg-soft-gray/30 transition-colors">
+                      <td className="px-8 py-6">
+                        <div className="font-bold text-slate-typography">{c.nome}</div>
+                        <div className="text-xs text-slate-typography/50">{c.email}</div>
+                      </td>
+                      <td className="px-8 py-6 text-slate-typography/70 font-medium max-w-lg truncate">{c.messaggio}</td>
+                      <td className="px-8 py-6 text-slate-typography/60 font-medium italic">"{c.tipo}"</td>
+                      <td className="px-8 py-6 text-slate-typography/60">{format(new Date(c.created_at), 'dd/MM/yyyy HH:mm')}</td>
+                      <td className="px-8 py-6 text-right">
+                        <button onClick={() => handleDelete(c.id)} className="p-2 text-slate-typography/30 hover:text-red-500 transition-colors"><Trash2 size={20} /></button>
+                      </td>
+                    </tr>
+                  ))}
+
+                  {activeTab === 'prodotti' && products.map(p => (
+                    <tr key={p.id} className="hover:bg-soft-gray/30 transition-colors">
+                      <td className="px-8 py-6">
+                        <div className="flex items-center gap-4">
+                          <img src={p.image_url || '/img/placeholder-shop.jpg'} className="w-12 h-12 rounded-xl object-cover" />
+                          <span className="font-bold text-slate-typography">{p.name}</span>
+                        </div>
+                      </td>
+                      <td className="px-8 py-6 font-black text-primary">{p.price}</td>
+                      <td className="px-8 py-6 text-right space-x-2">
+                         <button onClick={() => openEditForm(p)} className="p-2 text-slate-typography/30 hover:text-primary transition-colors"><Edit size={20} /></button>
+                        <button onClick={() => handleDelete(p.id)} className="p-2 text-slate-typography/30 hover:text-red-500 transition-colors"><Trash2 size={20} /></button>
+                      </td>
+                    </tr>
+                  ))}
+
+                  {activeTab === 'eventi' && events.map(e => (
+                    <tr key={e.id} className="hover:bg-soft-gray/30 transition-colors">
+                      <td className="px-8 py-6 font-bold text-slate-typography">{e.title}</td>
+                      <td className="px-8 py-6 text-slate-typography/60 font-medium">
+                        {format(new Date(e.date), 'dd/MM/yyyy')}
+                      </td>
+                      <td className="px-8 py-6 text-right space-x-2">
+                        <button onClick={() => openEditForm(e)} className="p-2 text-slate-typography/30 hover:text-primary transition-colors"><Edit size={20} /></button>
+                        <button onClick={() => handleDelete(e.id)} className="p-2 text-slate-typography/30 hover:text-red-500 transition-colors"><Trash2 size={20} /></button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            
+            {((activeTab === 'animali' && animals.length === 0) || 
+              (activeTab === 'contatti' && contacts.length === 0) ||
+              (activeTab === 'prodotti' && products.length === 0) ||
+              (activeTab === 'eventi' && events.length === 0)) && (
+              <div className="p-24 text-center text-slate-typography/30 font-bold">
+                Nessun dato presente in questa sezione
+              </div>
+            )}
+          </div>
+        )}
+      </main>
+
+      {showForm && (
+        <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-6">
+          <div className="bg-white rounded-3xl w-full max-w-3xl max-h-[90vh] overflow-y-auto p-8">
+            <div className="flex items-center justify-between mb-6">
+              <h2 className="text-2xl font-black text-slate-typography capitalize">
+                {formMode === 'create' ? 'Aggiungi' : 'Modifica'} {formType}
+              </h2>
+              <button onClick={closeForm} className="p-2 rounded-full hover:bg-stone-100">
+                <X size={20} />
+              </button>
+            </div>
+
+            <form onSubmit={handleSubmit} className="space-y-4">
+              {formType === 'animali' && (
+                <>
+                  <input className="w-full border rounded-xl px-4 py-3" placeholder="Nome*" value={animalForm.name} onChange={(e) => setAnimalForm((p) => ({ ...p, name: e.target.value }))} required />
+                  <input className="w-full border rounded-xl px-4 py-3" placeholder="Specie*" value={animalForm.species} onChange={(e) => setAnimalForm((p) => ({ ...p, species: e.target.value }))} required />
+                  <input className="w-full border rounded-xl px-4 py-3" placeholder="Razza" value={animalForm.breed} onChange={(e) => setAnimalForm((p) => ({ ...p, breed: e.target.value }))} />
+                  <input className="w-full border rounded-xl px-4 py-3" placeholder="Eta" value={animalForm.age} onChange={(e) => setAnimalForm((p) => ({ ...p, age: e.target.value }))} />
+                  <input className="w-full border rounded-xl px-4 py-3" placeholder="Stato (es. Disponibile)" value={animalForm.status} onChange={(e) => setAnimalForm((p) => ({ ...p, status: e.target.value }))} />
+                  <textarea className="w-full border rounded-xl px-4 py-3" placeholder="Note sanitarie" value={animalForm.health_issues} onChange={(e) => setAnimalForm((p) => ({ ...p, health_issues: e.target.value }))} />
+                  <div className="space-y-2">
+                    <label className="block text-sm font-semibold text-slate-typography">Immagini nuove</label>
+                    <input type="file" accept="image/*" multiple className="w-full border rounded-xl px-4 py-3" onChange={(e) => setAnimalNewImages(Array.from(e.target.files || []))} />
+                  </div>
+                  {animalNewImages.length > 0 && (
+                    <div className="space-y-2">
+                      <p className="text-sm font-semibold text-slate-typography">Nuove immagini (ordina prima di salvare)</p>
+                      <div className="space-y-2">
+                        {animalNewImages.map((file, idx) => (
+                          <div key={`${file.name}-${idx}`} className="border rounded-xl p-3 flex items-center justify-between gap-3">
+                            <span className="text-sm text-slate-typography truncate">{file.name}</span>
+                            <div className="flex items-center gap-2">
+                              <button type="button" onClick={() => setAnimalNewImages((prev) => moveItem(prev, idx, idx - 1))} className="p-1 border rounded-lg"><ArrowUp size={14} /></button>
+                              <button type="button" onClick={() => setAnimalNewImages((prev) => moveItem(prev, idx, idx + 1))} className="p-1 border rounded-lg"><ArrowDown size={14} /></button>
+                              <button type="button" onClick={() => setAnimalNewImages((prev) => prev.filter((_, i) => i !== idx))} className="px-2 py-1 text-xs rounded-lg bg-red-50 text-red-600">Rimuovi</button>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                  {formMode === 'edit' && animalExistingImages.length > 0 && (
+                    <div className="space-y-2">
+                      <p className="text-sm font-semibold text-slate-typography">Immagini esistenti (ordina o elimina)</p>
+                      <div className="space-y-2">
+                        {animalExistingImages.map((url, idx) => (
+                          <div key={url} className="border rounded-xl p-2 flex items-center gap-3">
+                            <img src={url} className="w-16 h-16 rounded-lg object-cover" />
+                            <div className="ml-auto flex items-center gap-2">
+                              <button type="button" onClick={() => setAnimalExistingImages((prev) => moveItem(prev, idx, idx - 1))} className="p-1 border rounded-lg"><ArrowUp size={14} /></button>
+                              <button type="button" onClick={() => setAnimalExistingImages((prev) => moveItem(prev, idx, idx + 1))} className="p-1 border rounded-lg"><ArrowDown size={14} /></button>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setAnimalExistingImages((prev) => prev.filter((img) => img !== url));
+                                  setAnimalRemovedImages((prev) => prev.includes(url) ? prev : [...prev, url]);
+                                }}
+                                className="px-2 py-1 text-xs rounded-lg bg-red-50 text-red-600"
+                              >
+                                Elimina
+                              </button>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </>
+              )}
+
+              {formType === 'prodotti' && (
+                <>
+                  <input className="w-full border rounded-xl px-4 py-3" placeholder="Nome prodotto*" value={productForm.name} onChange={(e) => setProductForm((p) => ({ ...p, name: e.target.value }))} required />
+                  <input className="w-full border rounded-xl px-4 py-3" placeholder="Prezzo" value={productForm.price} onChange={(e) => setProductForm((p) => ({ ...p, price: e.target.value }))} />
+                  <textarea className="w-full border rounded-xl px-4 py-3" placeholder="Descrizione" value={productForm.description} onChange={(e) => setProductForm((p) => ({ ...p, description: e.target.value }))} />
+                  <div className="space-y-2">
+                    <label className="block text-sm font-semibold text-slate-typography">Immagini nuove</label>
+                    <input type="file" accept="image/*" multiple className="w-full border rounded-xl px-4 py-3" onChange={(e) => setProductNewImages(Array.from(e.target.files || []))} />
+                  </div>
+                  {productNewImages.length > 0 && (
+                    <div className="space-y-2">
+                      <p className="text-sm font-semibold text-slate-typography">Nuove immagini (ordina prima di salvare)</p>
+                      <div className="space-y-2">
+                        {productNewImages.map((file, idx) => (
+                          <div key={`${file.name}-${idx}`} className="border rounded-xl p-3 flex items-center justify-between gap-3">
+                            <span className="text-sm text-slate-typography truncate">{file.name}</span>
+                            <div className="flex items-center gap-2">
+                              <button type="button" onClick={() => setProductNewImages((prev) => moveItem(prev, idx, idx - 1))} className="p-1 border rounded-lg"><ArrowUp size={14} /></button>
+                              <button type="button" onClick={() => setProductNewImages((prev) => moveItem(prev, idx, idx + 1))} className="p-1 border rounded-lg"><ArrowDown size={14} /></button>
+                              <button type="button" onClick={() => setProductNewImages((prev) => prev.filter((_, i) => i !== idx))} className="px-2 py-1 text-xs rounded-lg bg-red-50 text-red-600">Rimuovi</button>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                  {formMode === 'edit' && productExistingImages.length > 0 && (
+                    <div className="space-y-2">
+                      <p className="text-sm font-semibold text-slate-typography">Immagini esistenti (ordina o elimina)</p>
+                      <div className="space-y-2">
+                        {productExistingImages.map((url, idx) => (
+                          <div key={url} className="border rounded-xl p-2 flex items-center gap-3">
+                            <img src={url} className="w-16 h-16 rounded-lg object-cover" />
+                            <div className="ml-auto flex items-center gap-2">
+                              <button type="button" onClick={() => setProductExistingImages((prev) => moveItem(prev, idx, idx - 1))} className="p-1 border rounded-lg"><ArrowUp size={14} /></button>
+                              <button type="button" onClick={() => setProductExistingImages((prev) => moveItem(prev, idx, idx + 1))} className="p-1 border rounded-lg"><ArrowDown size={14} /></button>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setProductExistingImages((prev) => prev.filter((img) => img !== url));
+                                  setProductRemovedImages((prev) => prev.includes(url) ? prev : [...prev, url]);
+                                }}
+                                className="px-2 py-1 text-xs rounded-lg bg-red-50 text-red-600"
+                              >
+                                Elimina
+                              </button>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </>
+              )}
+
+              {formType === 'eventi' && (
+                <>
+                  <input className="w-full border rounded-xl px-4 py-3" placeholder="Titolo*" value={eventForm.title} onChange={(e) => setEventForm((p) => ({ ...p, title: e.target.value }))} required />
+                  <input type="date" className="w-full border rounded-xl px-4 py-3" value={eventForm.date} onChange={(e) => setEventForm((p) => ({ ...p, date: e.target.value }))} required />
+                  <input className="w-full border rounded-xl px-4 py-3" placeholder="Orario" value={eventForm.time} onChange={(e) => setEventForm((p) => ({ ...p, time: e.target.value }))} />
+                  <input className="w-full border rounded-xl px-4 py-3" placeholder="Luogo" value={eventForm.location} onChange={(e) => setEventForm((p) => ({ ...p, location: e.target.value }))} />
+                  <textarea className="w-full border rounded-xl px-4 py-3" placeholder="Descrizione" value={eventForm.description} onChange={(e) => setEventForm((p) => ({ ...p, description: e.target.value }))} />
+                  <input className="w-full border rounded-xl px-4 py-3" placeholder="Attivita (separate da virgola)" value={eventForm.activities} onChange={(e) => setEventForm((p) => ({ ...p, activities: e.target.value }))} />
+                  <div className="space-y-2">
+                    <label className="block text-sm font-semibold text-slate-typography">Immagine copertina</label>
+                    <input type="file" accept="image/*" className="w-full border rounded-xl px-4 py-3" onChange={(e) => setEventNewCover(e.target.files?.[0] || null)} />
+                  </div>
+                  {formMode === 'edit' && eventExistingCover && !eventRemoveCover && (
+                    <div className="border rounded-xl p-3 flex items-center justify-between">
+                      <img src={eventExistingCover} className="w-16 h-16 rounded-lg object-cover" />
+                      <button type="button" onClick={() => setEventRemoveCover(true)} className="px-3 py-2 text-sm rounded-lg bg-red-50 text-red-600">
+                        Elimina copertina
+                      </button>
+                    </div>
+                  )}
+                  {formMode === 'edit' && eventExistingCover && eventRemoveCover && (
+                    <div className="border rounded-xl p-3 flex items-center justify-between">
+                      <span className="text-sm text-slate-typography">Copertina attuale rimossa</span>
+                      <button type="button" onClick={() => setEventRemoveCover(false)} className="px-3 py-2 text-sm rounded-lg border border-stone-300">
+                        Ripristina
+                      </button>
+                    </div>
+                  )}
+                </>
+              )}
+
+              {formError && <p className="text-red-600 text-sm font-semibold">{formError}</p>}
+              <div className="flex justify-end gap-3 pt-2">
+                <button type="button" onClick={closeForm} className="px-5 py-3 rounded-xl border border-stone-300 font-bold">Annulla</button>
+                <button type="submit" disabled={isSubmitting} className="px-5 py-3 rounded-xl bg-primary text-white font-bold disabled:opacity-50">
+                  {isSubmitting ? 'Salvataggio...' : 'Salva'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

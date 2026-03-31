@@ -1,0 +1,3 @@
+[DELETE API] Request for ID: undefined (parsed: NaN)
+[DELETE API] Found 0 media items
+[DELETE API] Delete result: {"lastID":0,"changes":0}
