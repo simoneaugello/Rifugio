@@ -51,7 +51,6 @@ export default function AdminDashboard() {
   });
   const [productForm, setProductForm] = useState({
     name: '',
-    price: '',
     description: '',
   });
   const [eventForm, setEventForm] = useState({
@@ -93,7 +92,7 @@ export default function AdminDashboard() {
       status: 'Disponibile',
       size: '',
     });
-    setProductForm({ name: '', price: '', description: '' });
+    setProductForm({ name: '', description: '' });
     setEventForm({
       title: '',
       description: '',
@@ -224,7 +223,6 @@ export default function AdminDashboard() {
       const p = item as Product;
       setProductForm({
         name: p.name || '',
-        price: p.price || '',
         description: p.description || '',
       });
       setProductExistingImages(p.images || []);
@@ -399,7 +397,6 @@ export default function AdminDashboard() {
                     {activeTab === 'prodotti' && (
                       <>
                         <th className="px-8 py-5 text-xs font-black uppercase text-slate-typography/40 tracking-widest">Prodotto</th>
-                        <th className="px-8 py-5 text-xs font-black uppercase text-slate-typography/40 tracking-widest">Prezzo</th>
                         <th className="px-8 py-5 text-xs font-black uppercase text-slate-typography/40 tracking-widest text-right">Azioni</th>
                       </>
                     )}
@@ -466,9 +463,8 @@ export default function AdminDashboard() {
                           <span className="font-bold text-slate-typography">{p.name}</span>
                         </div>
                       </td>
-                      <td className="px-8 py-6 font-black text-primary">{p.price}</td>
                       <td className="px-8 py-6 text-right space-x-2">
-                         <button onClick={() => openEditForm(p)} className="p-2 text-slate-typography/30 hover:text-primary transition-colors"><Edit size={20} /></button>
+                        <button onClick={() => openEditForm(p)} className="p-2 text-slate-typography/30 hover:text-primary transition-colors"><Edit size={20} /></button>
                         <button onClick={() => handleDelete(p.id)} className="p-2 text-slate-typography/30 hover:text-red-500 transition-colors"><Trash2 size={20} /></button>
                       </td>
                     </tr>
@@ -575,24 +571,61 @@ export default function AdminDashboard() {
 
               {formType === 'prodotti' && (
                 <>
-                  <input className="w-full border rounded-xl px-4 py-3" placeholder="Nome prodotto*" value={productForm.name} onChange={(e) => setProductForm((p) => ({ ...p, name: e.target.value }))} required />
-                  <input className="w-full border rounded-xl px-4 py-3" placeholder="Prezzo" value={productForm.price} onChange={(e) => setProductForm((p) => ({ ...p, price: e.target.value }))} />
-                  <textarea className="w-full border rounded-xl px-4 py-3" placeholder="Descrizione" value={productForm.description} onChange={(e) => setProductForm((p) => ({ ...p, description: e.target.value }))} />
+                  <input
+                    className="w-full border rounded-xl px-4 py-3"
+                    placeholder="Nome prodotto*"
+                    value={productForm.name}
+                    onChange={(e) => setProductForm((p) => ({ ...p, name: e.target.value }))}
+                    required
+                  />
+                  <textarea
+                    className="w-full border rounded-xl px-4 py-3"
+                    placeholder="Descrizione o dettagli sull'offerta"
+                    value={productForm.description}
+                    onChange={(e) => setProductForm((p) => ({ ...p, description: e.target.value }))}
+                  />
                   <div className="space-y-2">
                     <label className="block text-sm font-semibold text-slate-typography">Immagini nuove</label>
-                    <input type="file" accept="image/*" multiple className="w-full border rounded-xl px-4 py-3" onChange={(e) => setProductNewImages(Array.from(e.target.files || []))} />
+                    <input
+                      type="file"
+                      accept="image/*"
+                      multiple
+                      className="w-full border rounded-xl px-4 py-3"
+                      onChange={(e) => setProductNewImages(Array.from(e.target.files || []))}
+                    />
                   </div>
                   {productNewImages.length > 0 && (
                     <div className="space-y-2">
                       <p className="text-sm font-semibold text-slate-typography">Nuove immagini (ordina prima di salvare)</p>
                       <div className="space-y-2">
                         {productNewImages.map((file, idx) => (
-                          <div key={`${file.name}-${idx}`} className="border rounded-xl p-3 flex items-center justify-between gap-3">
+                          <div
+                            key={`${file.name}-${idx}`}
+                            className="border rounded-xl p-3 flex items-center justify-between gap-3"
+                          >
                             <span className="text-sm text-slate-typography truncate">{file.name}</span>
                             <div className="flex items-center gap-2">
-                              <button type="button" onClick={() => setProductNewImages((prev) => moveItem(prev, idx, idx - 1))} className="p-1 border rounded-lg"><ArrowUp size={14} /></button>
-                              <button type="button" onClick={() => setProductNewImages((prev) => moveItem(prev, idx, idx + 1))} className="p-1 border rounded-lg"><ArrowDown size={14} /></button>
-                              <button type="button" onClick={() => setProductNewImages((prev) => prev.filter((_, i) => i !== idx))} className="px-2 py-1 text-xs rounded-lg bg-red-50 text-red-600">Rimuovi</button>
+                              <button
+                                type="button"
+                                onClick={() => setProductNewImages((prev) => moveItem(prev, idx, idx - 1))}
+                                className="p-1 border rounded-lg"
+                              >
+                                <ArrowUp size={14} />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setProductNewImages((prev) => moveItem(prev, idx, idx + 1))}
+                                className="p-1 border rounded-lg"
+                              >
+                                <ArrowDown size={14} />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setProductNewImages((prev) => prev.filter((_, i) => i !== idx))}
+                                className="px-2 py-1 text-xs rounded-lg bg-red-50 text-red-600"
+                              >
+                                Rimuovi
+                              </button>
                             </div>
                           </div>
                         ))}
@@ -607,13 +640,25 @@ export default function AdminDashboard() {
                           <div key={url} className="border rounded-xl p-2 flex items-center gap-3">
                             <img src={url} className="w-16 h-16 rounded-lg object-cover" />
                             <div className="ml-auto flex items-center gap-2">
-                              <button type="button" onClick={() => setProductExistingImages((prev) => moveItem(prev, idx, idx - 1))} className="p-1 border rounded-lg"><ArrowUp size={14} /></button>
-                              <button type="button" onClick={() => setProductExistingImages((prev) => moveItem(prev, idx, idx + 1))} className="p-1 border rounded-lg"><ArrowDown size={14} /></button>
+                              <button
+                                type="button"
+                                onClick={() => setProductExistingImages((prev) => moveItem(prev, idx, idx - 1))}
+                                className="p-1 border rounded-lg"
+                              >
+                                <ArrowUp size={14} />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setProductExistingImages((prev) => moveItem(prev, idx, idx + 1))}
+                                className="p-1 border rounded-lg"
+                              >
+                                <ArrowDown size={14} />
+                              </button>
                               <button
                                 type="button"
                                 onClick={() => {
                                   setProductExistingImages((prev) => prev.filter((img) => img !== url));
-                                  setProductRemovedImages((prev) => prev.includes(url) ? prev : [...prev, url]);
+                                  setProductRemovedImages((prev) => (prev.includes(url) ? prev : [...prev, url]));
                                 }}
                                 className="px-2 py-1 text-xs rounded-lg bg-red-50 text-red-600"
                               >

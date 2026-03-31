@@ -21,8 +21,8 @@ function ProductCard({ product }: { product: Product }) {
   };
 
   return (
-    <div className="group bg-white rounded-[2.5rem] overflow-hidden border border-stone-100 shadow-sm hover:shadow-xl transition-all duration-500 flex flex-col h-full">
-      <div className="relative aspect-square bg-stone-50 overflow-hidden">
+    <div className="group bg-white rounded-3xl overflow-hidden border border-stone-100 shadow-sm hover:shadow-xl transition-all duration-500 flex flex-col h-full">
+      <div className="relative aspect-[4/3] bg-stone-50 overflow-hidden">
         <img
           src={images[currentImg]}
           alt={product.name}
@@ -58,16 +58,18 @@ function ProductCard({ product }: { product: Product }) {
         )}
       </div>
 
-      <div className="p-8 flex flex-col flex-grow text-center">
-        <h3 className="text-xl font-bold text-slate-typography mb-2 font-serif">{product.name}</h3>
-        <p className="text-2xl font-black text-primary mb-6">{product.price}</p>
-        <p className="text-slate-typography/60 text-sm mb-8 line-clamp-2 leading-relaxed flex-grow">
+      <div className="p-6 flex flex-col flex-grow text-center">
+        <h3 className="text-lg font-bold text-slate-typography mb-1 font-serif line-clamp-2">{product.name}</h3>
+        <p className="text-[11px] font-semibold text-primary mb-4 uppercase tracking-[0.16em]">
+          Offerta solidale — contattaci per i dettagli
+        </p>
+        <p className="text-slate-typography/60 text-xs mb-5 line-clamp-3 leading-relaxed flex-grow">
           {product.description}
         </p>
         
         <Link
           href={`/contatti?tipo=prodotto&prodotto=${product.name}`}
-          className="w-full bg-soft-gray hover:bg-primary hover:text-white text-slate-typography py-4 rounded-2xl font-bold transition-all text-center active:scale-95 border border-stone-50"
+          className="w-full bg-soft-gray hover:bg-primary hover:text-white text-slate-typography py-3 rounded-2xl text-xs font-bold transition-all text-center active:scale-95 border border-stone-50"
         >
           Ordina Ora
         </Link>
@@ -95,24 +97,26 @@ export default function ShopPage() {
   }, []);
 
   return (
-    <main className="min-h-screen bg-soft-gray pb-24">
+    <main className="min-h-screen bg-soft-gray pb-20">
       {/* Hero Section */}
-      <section className="bg-white pt-40 pb-24 border-b border-stone-100 overflow-hidden relative">
+      <section className="bg-white pt-24 pb-10 border-b border-stone-100 overflow-hidden relative">
         <div className="absolute top-0 right-0 -translate-y-1/2 translate-x-1/4 w-[500px] h-[500px] bg-primary/5 rounded-full blur-[100px] pointer-events-none" />
         
         <div className="max-w-7xl mx-auto px-4 text-center relative z-10">
-          <div className="inline-flex items-center gap-2 bg-emerald-50 text-emerald-600 text-xs font-black uppercase px-4 py-2 rounded-full mb-6 border border-emerald-100 tracking-widest">
+          <div className="inline-flex items-center gap-2 bg-emerald-50 text-emerald-600 text-[10px] font-black uppercase px-4 py-1.5 rounded-full mb-4 border border-emerald-100 tracking-[0.2em]">
             Negozio Solidale
           </div>
-          <h1 className="text-5xl md:text-6xl font-black text-slate-typography mb-6 font-serif">Regali che fanno del <span className="text-primary italic">bene</span></h1>
-          <p className="text-lg text-slate-typography/60 max-w-2xl mx-auto leading-relaxed">
+          <h1 className="text-4xl md:text-5xl font-black text-slate-typography mb-3 font-serif">
+            Regali che fanno del <span className="text-primary italic">bene</span>
+          </h1>
+          <p className="text-base text-slate-typography/60 max-w-2xl mx-auto leading-relaxed">
             Ogni acquisto sostiene direttamente le spese veterinarie e alimentari del rifugio. Scegli un gadget o un accessorio e aiutaci ad aiutare!
           </p>
         </div>
       </section>
 
       {/* Products Grid */}
-      <section className="max-w-7xl mx-auto px-4 py-20">
+      <section className="max-w-7xl mx-auto px-4 py-12 -mt-2">
         {loading ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10">
             {Array.from({ length: 6 }).map((_, i) => (
