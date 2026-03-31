@@ -17,12 +17,12 @@ export default function Footer() {
             <img
               src="/img/global/mondo_bestia.png"
               alt="Mondo Bestia"
-              className="h-20 w-auto object-contain"
+              className="h-35 w-auto object-contain"
             />
             <img
               src="/img/global/lagraria.png"
               alt="Lagraria"
-              className="h-20 w-auto object-contain"
+              className="h-35 w-auto object-contain"
             />
           </div>
         </div>
