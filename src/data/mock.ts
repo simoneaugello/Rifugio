@@ -25,6 +25,7 @@ export const navigation = {
       ]
     },
     { name: 'Eventi', href: '/eventi' },
+    { name: 'Progetti', href: '/progetti' },
   ] as NavItem[],
   cta: { name: 'Contattaci', href: '/contatti' },
   // Flat list for Footer
@@ -36,6 +37,7 @@ export const navigation = {
     { name: 'Come Aiutare', href: '/aiutarci' },
     { name: 'Shop', href: '/shop' },
     { name: 'Eventi', href: '/eventi' },
+    { name: 'Progetti', href: '/progetti' },
     { name: 'Contattaci', href: '/contatti' },
   ],
 };

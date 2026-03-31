@@ -13,11 +13,17 @@ export default function Footer() {
       <div className="border-b border-white/10 py-12">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <p className="text-center text-sm font-bold opacity-50 uppercase tracking-widest mb-8">Hanno fiducia in noi</p>
-          <div className="flex flex-wrap justify-center gap-12 opacity-30 grayscale contrast-125">
-            <div className="text-2xl font-bold italic">PARTNER_A</div>
-            <div className="text-2xl font-bold italic">PARTNER_B</div>
-            <div className="text-2xl font-bold italic">PARTNER_C</div>
-            <div className="text-2xl font-bold italic">PARTNER_D</div>
+          <div className="flex flex-wrap items-center justify-center gap-12 opacity-100">
+            <img
+              src="/img/global/mondo_bestia.png"
+              alt="Mondo Bestia"
+              className="h-20 w-auto object-contain"
+            />
+            <img
+              src="/img/global/lagraria.png"
+              alt="Lagraria"
+              className="h-20 w-auto object-contain"
+            />
           </div>
         </div>
       </div>

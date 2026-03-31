@@ -113,6 +113,23 @@ function initDb(db: sqlite3.Database) {
         created_at DATETIME DEFAULT CURRENT_TIMESTAMP
       )
     `);
+
+    db.run(`
+      CREATE TABLE IF NOT EXISTS projects (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        title TEXT NOT NULL,
+        description TEXT,
+        date TEXT NOT NULL,
+        time TEXT,
+        location TEXT,
+        activities TEXT,
+        booking_info TEXT,
+        booking_phone TEXT,
+        cover_image TEXT,
+        is_past INTEGER DEFAULT 0,
+        created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+      )
+    `);
   });
 }
 
@@ -122,6 +139,22 @@ const db = getDb();
 db.serialize(() => {
   db.run(`ALTER TABLE media ADD COLUMN sort_order INTEGER DEFAULT 0`, () => {});
   db.run(`ALTER TABLE product_media ADD COLUMN sort_order INTEGER DEFAULT 0`, () => {});
+  db.run(`
+    CREATE TABLE IF NOT EXISTS projects (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      title TEXT NOT NULL,
+      description TEXT,
+      date TEXT NOT NULL,
+      time TEXT,
+      location TEXT,
+      activities TEXT,
+      booking_info TEXT,
+      booking_phone TEXT,
+      cover_image TEXT,
+      is_past INTEGER DEFAULT 0,
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    )
+  `);
 });
 
 export default db;

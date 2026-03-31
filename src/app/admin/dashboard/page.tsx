@@ -4,18 +4,19 @@ import React, { useCallback, useEffect, useState } from 'react';
 import {
   adminCreateAnimal, adminDeleteAnimal, adminFetchAnimals, adminUpdateAnimal,
   adminCreateEvent, adminDeleteEvent, adminFetchEvents, adminUpdateEvent,
+  adminCreateProject, adminDeleteProject, adminFetchProjects, adminUpdateProject,
   adminCreateProduct, adminDeleteProduct, adminFetchProducts, adminUpdateProduct,
   adminDeleteContact, adminFetchContacts, adminLogout,
-  type Animal, type ContactRequest, type Event, type Product
+  type Animal, type ContactRequest, type Event, type Product, type Project
 } from '@/lib/api';
 import {
-  ArrowDown, ArrowUp, Calendar, Dog, Edit, LayoutDashboard, LogOut, MessageSquare, Plus, ShoppingBag, Trash2, X
+  ArrowDown, ArrowUp, Briefcase, Calendar, Dog, Edit, LayoutDashboard, LogOut, MessageSquare, Plus, ShoppingBag, Trash2, X
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
 
-type Tab = 'animali' | 'prodotti' | 'eventi' | 'contatti';
+type Tab = 'animali' | 'prodotti' | 'eventi' | 'progetti' | 'contatti';
 type FormTab = Exclude<Tab, 'contatti'>;
 type FormMode = 'create' | 'edit';
 
@@ -24,6 +25,7 @@ export default function AdminDashboard() {
   const [animals, setAnimals] = useState<Animal[]>([]);
   const [products, setProducts] = useState<Product[]>([]);
   const [events, setEvents] = useState<Event[]>([]);
+  const [projects, setProjects] = useState<Project[]>([]);
   const [contacts, setContacts] = useState<ContactRequest[]>([]);
   const [loading, setLoading] = useState(true);
   const [formError, setFormError] = useState<string | null>(null);
@@ -63,6 +65,17 @@ export default function AdminDashboard() {
     booking_phone: '',
     is_past: false,
   });
+  const [projectForm, setProjectForm] = useState({
+    title: '',
+    description: '',
+    date: '',
+    time: '',
+    location: '',
+    activities: '',
+    booking_info: '',
+    booking_phone: '',
+    is_past: false,
+  });
   const [animalNewImages, setAnimalNewImages] = useState<File[]>([]);
   const [animalExistingImages, setAnimalExistingImages] = useState<string[]>([]);
   const [animalRemovedImages, setAnimalRemovedImages] = useState<string[]>([]);
@@ -72,6 +85,9 @@ export default function AdminDashboard() {
   const [eventNewCover, setEventNewCover] = useState<File | null>(null);
   const [eventExistingCover, setEventExistingCover] = useState<string>('');
   const [eventRemoveCover, setEventRemoveCover] = useState(false);
+  const [projectNewCover, setProjectNewCover] = useState<File | null>(null);
+  const [projectExistingCover, setProjectExistingCover] = useState<string>('');
+  const [projectRemoveCover, setProjectRemoveCover] = useState(false);
   const router = useRouter();
 
   const calculateAgeLabel = (birthDate: string): string => {
@@ -125,6 +141,17 @@ export default function AdminDashboard() {
       booking_phone: '',
       is_past: false,
     });
+    setProjectForm({
+      title: '',
+      description: '',
+      date: '',
+      time: '',
+      location: '',
+      activities: '',
+      booking_info: '',
+      booking_phone: '',
+      is_past: false,
+    });
     setAnimalNewImages([]);
     setAnimalExistingImages([]);
     setAnimalRemovedImages([]);
@@ -134,6 +161,9 @@ export default function AdminDashboard() {
     setEventNewCover(null);
     setEventExistingCover('');
     setEventRemoveCover(false);
+    setProjectNewCover(null);
+    setProjectExistingCover('');
+    setProjectRemoveCover(false);
   };
 
   const moveItem = <T,>(arr: T[], from: number, to: number): T[] => {
@@ -150,6 +180,7 @@ export default function AdminDashboard() {
       if (activeTab === 'animali') setAnimals(await adminFetchAnimals());
       if (activeTab === 'prodotti') setProducts(await adminFetchProducts());
       if (activeTab === 'eventi') setEvents(await adminFetchEvents());
+      if (activeTab === 'progetti') setProjects(await adminFetchProjects());
       if (activeTab === 'contatti') setContacts(await adminFetchContacts());
     } catch (err) {
       console.error(err);
@@ -175,6 +206,9 @@ export default function AdminDashboard() {
       } else if (activeTab === 'eventi') {
         await adminDeleteEvent(id);
         setEvents(prev => prev.filter(e => e.id !== id));
+      } else if (activeTab === 'progetti') {
+        await adminDeleteProject(id);
+        setProjects(prev => prev.filter(p => p.id !== id));
       } else if (activeTab === 'contatti') {
         await adminDeleteContact(id);
         setContacts(prev => prev.filter(c => c.id !== id));
@@ -199,7 +233,7 @@ export default function AdminDashboard() {
     setShowForm(true);
   };
 
-  const openEditForm = (item: Animal | Product | Event) => {
+  const openEditForm = (item: Animal | Product | Event | Project) => {
     if (activeTab === 'contatti') return;
     resetForms();
     setFormError(null);
@@ -255,6 +289,23 @@ export default function AdminDashboard() {
       setEventExistingCover(e.cover_image || '');
       setEventRemoveCover(false);
       setEventNewCover(null);
+    }
+    if (activeTab === 'progetti') {
+      const p = item as Project;
+      setProjectForm({
+        title: p.title || '',
+        description: p.description || '',
+        date: p.date ? p.date.slice(0, 10) : '',
+        time: p.time || '',
+        location: p.location || '',
+        activities: (p.activities || []).join(', '),
+        booking_info: p.booking_info || '',
+        booking_phone: p.booking_phone || '',
+        is_past: !!p.is_past,
+      });
+      setProjectExistingCover(p.cover_image || '');
+      setProjectRemoveCover(false);
+      setProjectNewCover(null);
     }
     setShowForm(true);
   };
@@ -316,6 +367,25 @@ export default function AdminDashboard() {
         }
       }
 
+      if (formType === 'progetti') {
+        const fd = new FormData();
+        fd.append('title', projectForm.title);
+        fd.append('description', projectForm.description);
+        fd.append('date', projectForm.date);
+        fd.append('time', projectForm.time);
+        fd.append('location', projectForm.location);
+        fd.append('activities', projectForm.activities);
+        fd.append('booking_info', projectForm.booking_info);
+        fd.append('booking_phone', projectForm.booking_phone);
+        fd.append('is_past', String(projectForm.is_past));
+        if (projectNewCover) fd.append('cover_image', projectNewCover);
+        if (formMode === 'create') await adminCreateProject(fd);
+        else if (editingId) {
+          fd.append('existing_cover', projectRemoveCover ? '' : projectExistingCover);
+          await adminUpdateProject(editingId, fd);
+        }
+      }
+
       closeForm();
       await loadData();
     } catch (err) {
@@ -330,6 +400,7 @@ export default function AdminDashboard() {
     { id: 'animali', label: 'Animali', icon: Dog },
     { id: 'prodotti', label: 'Negozio', icon: ShoppingBag },
     { id: 'eventi', label: 'Eventi', icon: Calendar },
+    { id: 'progetti', label: 'Progetti', icon: Briefcase },
     { id: 'contatti', label: 'Messaggi', icon: MessageSquare },
   ];
 
@@ -418,6 +489,13 @@ export default function AdminDashboard() {
                         <th className="px-8 py-5 text-xs font-black uppercase text-slate-typography/40 tracking-widest text-right">Azioni</th>
                       </>
                     )}
+                    {activeTab === 'progetti' && (
+                      <>
+                        <th className="px-8 py-5 text-xs font-black uppercase text-slate-typography/40 tracking-widest">Progetto</th>
+                        <th className="px-8 py-5 text-xs font-black uppercase text-slate-typography/40 tracking-widest">Data</th>
+                        <th className="px-8 py-5 text-xs font-black uppercase text-slate-typography/40 tracking-widest text-right">Azioni</th>
+                      </>
+                    )}
                     {activeTab === 'contatti' && (
                       <>
                         <th className="px-8 py-5 text-xs font-black uppercase text-slate-typography/40 tracking-widest">Contatto</th>
@@ -493,6 +571,19 @@ export default function AdminDashboard() {
                       </td>
                     </tr>
                   ))}
+
+                  {activeTab === 'progetti' && projects.map(p => (
+                    <tr key={p.id} className="hover:bg-soft-gray/30 transition-colors">
+                      <td className="px-8 py-6 font-bold text-slate-typography">{p.title}</td>
+                      <td className="px-8 py-6 text-slate-typography/60 font-medium">
+                        {format(new Date(p.date), 'dd/MM/yyyy')}
+                      </td>
+                      <td className="px-8 py-6 text-right space-x-2">
+                        <button onClick={() => openEditForm(p)} className="p-2 text-slate-typography/30 hover:text-primary transition-colors"><Edit size={20} /></button>
+                        <button onClick={() => handleDelete(p.id)} className="p-2 text-slate-typography/30 hover:text-red-500 transition-colors"><Trash2 size={20} /></button>
+                      </td>
+                    </tr>
+                  ))}
                 </tbody>
               </table>
             </div>
@@ -500,7 +591,8 @@ export default function AdminDashboard() {
             {((activeTab === 'animali' && animals.length === 0) || 
               (activeTab === 'contatti' && contacts.length === 0) ||
               (activeTab === 'prodotti' && products.length === 0) ||
-              (activeTab === 'eventi' && events.length === 0)) && (
+              (activeTab === 'eventi' && events.length === 0) ||
+              (activeTab === 'progetti' && projects.length === 0)) && (
               <div className="p-24 text-center text-slate-typography/30 font-bold">
                 Nessun dato presente in questa sezione
               </div>
@@ -775,6 +867,37 @@ export default function AdminDashboard() {
                     <div className="border rounded-xl p-3 flex items-center justify-between">
                       <span className="text-sm text-slate-typography">Copertina attuale rimossa</span>
                       <button type="button" onClick={() => setEventRemoveCover(false)} className="px-3 py-2 text-sm rounded-lg border border-stone-300">
+                        Ripristina
+                      </button>
+                    </div>
+                  )}
+                </>
+              )}
+
+              {formType === 'progetti' && (
+                <>
+                  <input className="w-full border rounded-xl px-4 py-3" placeholder="Titolo*" value={projectForm.title} onChange={(e) => setProjectForm((p) => ({ ...p, title: e.target.value }))} required />
+                  <input type="date" className="w-full border rounded-xl px-4 py-3" value={projectForm.date} onChange={(e) => setProjectForm((p) => ({ ...p, date: e.target.value }))} required />
+                  <input className="w-full border rounded-xl px-4 py-3" placeholder="Orario" value={projectForm.time} onChange={(e) => setProjectForm((p) => ({ ...p, time: e.target.value }))} />
+                  <input className="w-full border rounded-xl px-4 py-3" placeholder="Luogo" value={projectForm.location} onChange={(e) => setProjectForm((p) => ({ ...p, location: e.target.value }))} />
+                  <textarea className="w-full border rounded-xl px-4 py-3" placeholder="Descrizione" value={projectForm.description} onChange={(e) => setProjectForm((p) => ({ ...p, description: e.target.value }))} />
+                  <input className="w-full border rounded-xl px-4 py-3" placeholder="Attivita (separate da virgola)" value={projectForm.activities} onChange={(e) => setProjectForm((p) => ({ ...p, activities: e.target.value }))} />
+                  <div className="space-y-2">
+                    <label className="block text-sm font-semibold text-slate-typography">Immagine copertina</label>
+                    <input type="file" accept="image/*" className="w-full border rounded-xl px-4 py-3" onChange={(e) => setProjectNewCover(e.target.files?.[0] || null)} />
+                  </div>
+                  {formMode === 'edit' && projectExistingCover && !projectRemoveCover && (
+                    <div className="border rounded-xl p-3 flex items-center justify-between">
+                      <img src={projectExistingCover} className="w-16 h-16 rounded-lg object-cover" />
+                      <button type="button" onClick={() => setProjectRemoveCover(true)} className="px-3 py-2 text-sm rounded-lg bg-red-50 text-red-600">
+                        Elimina copertina
+                      </button>
+                    </div>
+                  )}
+                  {formMode === 'edit' && projectExistingCover && projectRemoveCover && (
+                    <div className="border rounded-xl p-3 flex items-center justify-between">
+                      <span className="text-sm text-slate-typography">Copertina attuale rimossa</span>
+                      <button type="button" onClick={() => setProjectRemoveCover(false)} className="px-3 py-2 text-sm rounded-lg border border-stone-300">
                         Ripristina
                       </button>
                     </div>

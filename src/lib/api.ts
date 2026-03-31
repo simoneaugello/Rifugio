@@ -58,6 +58,21 @@ export interface Event {
   created_at: string;
 }
 
+export interface Project {
+  id: number;
+  title: string;
+  description: string;
+  date: string;
+  time: string;
+  location: string;
+  activities: string[];
+  booking_info: string;
+  booking_phone: string;
+  cover_image: string | null;
+  is_past: boolean;
+  created_at: string;
+}
+
 // --- Public API ---
 export async function fetchAnimals(params?: { species?: string; status?: string; size?: string }): Promise<Animal[]> {
   const query = new URLSearchParams();
@@ -84,6 +99,12 @@ export async function fetchProducts(): Promise<Product[]> {
 export async function fetchEvents(): Promise<Event[]> {
   const res = await fetch(`${API_BASE}/api/events`, { cache: 'no-store' });
   if (!res.ok) throw new Error('Errore nel caricamento degli eventi');
+  return res.json();
+}
+
+export async function fetchProjects(): Promise<Project[]> {
+  const res = await fetch(`${API_BASE}/api/projects`, { cache: 'no-store' });
+  if (!res.ok) throw new Error('Errore nel caricamento dei progetti');
   return res.json();
 }
 
@@ -282,4 +303,50 @@ export async function adminDeleteEvent(id: number, token?: string): Promise<void
     credentials: 'include',
   });
   if (!res.ok) throw new Error('Errore eliminazione evento');
+}
+
+export async function adminFetchProjects(token?: string): Promise<Project[]> {
+  const res = await fetch(`${API_BASE}/api/admin/projects`, {
+    headers: adminAuthHeaders(token),
+    credentials: 'include',
+    cache: 'no-store',
+  });
+  if (!res.ok) throw new Error('Non autorizzato');
+  return res.json();
+}
+
+export async function adminCreateProject(formData: FormData, token?: string): Promise<{ id: number }> {
+  const res = await fetch(`${API_BASE}/api/admin/projects`, {
+    method: 'POST',
+    headers: adminAuthHeaders(token),
+    credentials: 'include',
+    body: formData,
+  });
+  if (!res.ok) {
+    const err = await res.json();
+    throw new Error(err.error || 'Errore creazione progetto');
+  }
+  return res.json();
+}
+
+export async function adminUpdateProject(id: number, formData: FormData, token?: string): Promise<void> {
+  const res = await fetch(`${API_BASE}/api/admin/projects/${id}`, {
+    method: 'PUT',
+    headers: adminAuthHeaders(token),
+    credentials: 'include',
+    body: formData,
+  });
+  if (!res.ok) {
+    const err = await res.json();
+    throw new Error(err.error || 'Errore aggiornamento progetto');
+  }
+}
+
+export async function adminDeleteProject(id: number, token?: string): Promise<void> {
+  const res = await fetch(`${API_BASE}/api/admin/projects/${id}`, {
+    method: 'DELETE',
+    headers: adminAuthHeaders(token),
+    credentials: 'include',
+  });
+  if (!res.ok) throw new Error('Errore eliminazione progetto');
 }
