@@ -75,6 +75,28 @@ export default function AdminDashboard() {
   const [eventRemoveCover, setEventRemoveCover] = useState(false);
   const router = useRouter();
 
+  const calculateAgeLabel = (birthDate: string): string => {
+    if (!birthDate) return '';
+    const birth = new Date(birthDate);
+    if (Number.isNaN(birth.getTime())) return '';
+    const now = new Date();
+    let years = now.getFullYear() - birth.getFullYear();
+    let months = now.getMonth() - birth.getMonth();
+    const days = now.getDate() - birth.getDate();
+    if (days < 0) months -= 1;
+    if (months < 0) {
+      years -= 1;
+      months += 12;
+    }
+    if (years <= 0) {
+      const totalMonths = Math.max(0, (now.getFullYear() - birth.getFullYear()) * 12 + (now.getMonth() - birth.getMonth()));
+      if (totalMonths <= 1) return 'Cucciolo';
+      return `${totalMonths} mesi`;
+    }
+    if (years === 1) return '1 anno';
+    return `${years} anni`;
+  };
+
   const resetForms = () => {
     setAnimalForm({
       name: '',
@@ -203,8 +225,8 @@ export default function AdminDashboard() {
         name: a.name || '',
         species: a.species || '',
         breed: a.breed || '',
-        age: a.age || '',
-        birth_date: a.birth_date || '',
+        age: a.birth_date ? calculateAgeLabel(a.birth_date) : (a.age || ''),
+        birth_date: a.birth_date ? a.birth_date.slice(0, 10) : '',
         sex: a.sex || '',
         sterilized: !!a.sterilized,
         health_booklet: !!a.health_booklet,
@@ -264,7 +286,9 @@ export default function AdminDashboard() {
     try {
       if (formType === 'animali') {
         const fd = new FormData();
-        Object.entries(animalForm).forEach(([key, value]) => fd.append(key, String(value)));
+        const ageLabel = animalForm.birth_date ? calculateAgeLabel(animalForm.birth_date) : animalForm.age;
+        const payload = { ...animalForm, age: ageLabel };
+        Object.entries(payload).forEach(([key, value]) => fd.append(key, String(value)));
         for (const file of animalNewImages) fd.append('images', file);
         if (formMode === 'create') await adminCreateAnimal(token, fd);
         else if (editingId) {
@@ -513,12 +537,79 @@ export default function AdminDashboard() {
             <form onSubmit={handleSubmit} className="space-y-4">
               {formType === 'animali' && (
                 <>
-                  <input className="w-full border rounded-xl px-4 py-3" placeholder="Nome*" value={animalForm.name} onChange={(e) => setAnimalForm((p) => ({ ...p, name: e.target.value }))} required />
-                  <input className="w-full border rounded-xl px-4 py-3" placeholder="Specie*" value={animalForm.species} onChange={(e) => setAnimalForm((p) => ({ ...p, species: e.target.value }))} required />
-                  <input className="w-full border rounded-xl px-4 py-3" placeholder="Razza" value={animalForm.breed} onChange={(e) => setAnimalForm((p) => ({ ...p, breed: e.target.value }))} />
-                  <input className="w-full border rounded-xl px-4 py-3" placeholder="Eta" value={animalForm.age} onChange={(e) => setAnimalForm((p) => ({ ...p, age: e.target.value }))} />
-                  <input className="w-full border rounded-xl px-4 py-3" placeholder="Stato (es. Disponibile)" value={animalForm.status} onChange={(e) => setAnimalForm((p) => ({ ...p, status: e.target.value }))} />
-                  <textarea className="w-full border rounded-xl px-4 py-3" placeholder="Note sanitarie" value={animalForm.health_issues} onChange={(e) => setAnimalForm((p) => ({ ...p, health_issues: e.target.value }))} />
+                  <input
+                    className="w-full border rounded-xl px-4 py-3"
+                    placeholder="Nome*"
+                    value={animalForm.name}
+                    onChange={(e) => setAnimalForm((p) => ({ ...p, name: e.target.value }))}
+                    required
+                  />
+                  <select
+                    className="w-full border rounded-xl px-4 py-3 bg-white"
+                    value={animalForm.species}
+                    onChange={(e) => setAnimalForm((p) => ({ ...p, species: e.target.value }))}
+                    required
+                  >
+                    <option value="">Specie*</option>
+                    <option value="Cane">Cane</option>
+                    <option value="Gatto">Gatto</option>
+                    <option value="Cavallo">Cavallo</option>
+                    <option value="Pony">Pony</option>
+                    <option value="Asino">Asino</option>
+                  </select>
+                  <input
+                    className="w-full border rounded-xl px-4 py-3"
+                    placeholder="Razza"
+                    value={animalForm.breed}
+                    onChange={(e) => setAnimalForm((p) => ({ ...p, breed: e.target.value }))}
+                  />
+                  <select
+                    className="w-full border rounded-xl px-4 py-3 bg-white"
+                    value={animalForm.sex}
+                    onChange={(e) => setAnimalForm((p) => ({ ...p, sex: e.target.value }))}
+                  >
+                    <option value="">Sesso</option>
+                    <option value="Maschio">Maschio</option>
+                    <option value="Femmina">Femmina</option>
+                  </select>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div className="space-y-1">
+                      <label className="block text-xs font-semibold text-slate-500">Data di nascita</label>
+                      <input
+                        type="date"
+                        className="w-full border rounded-xl px-4 py-3"
+                        value={animalForm.birth_date}
+                        onChange={(e) =>
+                          setAnimalForm((p) => ({
+                            ...p,
+                            birth_date: e.target.value,
+                            age: calculateAgeLabel(e.target.value),
+                          }))
+                        }
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <label className="block text-xs font-semibold text-slate-500">Età (calcolata)</label>
+                      <input
+                        className="w-full border rounded-xl px-4 py-3 bg-soft-gray/60 text-slate-700"
+                        value={animalForm.age || (animalForm.birth_date ? calculateAgeLabel(animalForm.birth_date) : '')}
+                        readOnly
+                        placeholder="Si compila dalla data di nascita"
+                      />
+                    </div>
+                  </div>
+                  <input
+                    className="w-full border rounded-xl px-4 py-3"
+                    placeholder="Stato (es. Disponibile)"
+                    value={animalForm.status}
+                    onChange={(e) => setAnimalForm((p) => ({ ...p, status: e.target.value }))}
+                  />
+                  <textarea
+                    className="w-full border rounded-xl px-4 py-3"
+                    placeholder="Descrizione..."
+                    value={animalForm.health_issues}
+                    onChange={(e) => setAnimalForm((p) => ({ ...p, health_issues: e.target.value }))}
+                  />
                   <div className="space-y-2">
                     <label className="block text-sm font-semibold text-slate-typography">Immagini nuove</label>
                     <input type="file" accept="image/*" multiple className="w-full border rounded-xl px-4 py-3" onChange={(e) => setAnimalNewImages(Array.from(e.target.files || []))} />

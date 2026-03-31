@@ -3,6 +3,31 @@
 import React, { useState, useEffect } from 'react';
 import type { Animal } from '@/lib/api';
 
+const calculateAgeLabel = (birthDate?: string | null, fallbackAge?: string): string => {
+  if (birthDate) {
+    const birth = new Date(birthDate);
+    if (!Number.isNaN(birth.getTime())) {
+      const now = new Date();
+      let years = now.getFullYear() - birth.getFullYear();
+      let months = now.getMonth() - birth.getMonth();
+      const days = now.getDate() - birth.getDate();
+      if (days < 0) months -= 1;
+      if (months < 0) {
+        years -= 1;
+        months += 12;
+      }
+      if (years <= 0) {
+        const totalMonths = Math.max(0, (now.getFullYear() - birth.getFullYear()) * 12 + (now.getMonth() - birth.getMonth()));
+        if (totalMonths <= 1) return 'Cucciolo';
+        return `${totalMonths} mesi`;
+      }
+      if (years === 1) return '1 anno';
+      return `${years} anni`;
+    }
+  }
+  return fallbackAge || '';
+};
+
 function HorseCard({ animal }: { animal: Animal }) {
   const imgSrc = animal.cover_image
     ? (animal.cover_image.startsWith('/img') || animal.cover_image.startsWith('/uploads') ? animal.cover_image : `http://localhost:3001/${animal.cover_image}`)
@@ -24,7 +49,11 @@ function HorseCard({ animal }: { animal: Animal }) {
         <h3 className="text-xl font-bold text-slate-800 mb-1 font-serif">{animal.name}</h3>
         <div className="flex flex-wrap gap-1.5 mb-3">
           {animal.breed && <span className="text-xs bg-gray-100 text-gray-600 px-2 py-0.5 rounded-full">{animal.breed}</span>}
-          {animal.age && <span className="text-xs bg-gray-100 text-gray-600 px-2 py-0.5 rounded-full">{animal.age}</span>}
+          {(animal.birth_date || animal.age) && (
+            <span className="text-xs bg-gray-100 text-gray-600 px-2 py-0.5 rounded-full">
+              {calculateAgeLabel(animal.birth_date as string | undefined, animal.age)}
+            </span>
+          )}
           {animal.sex && <span className="text-xs bg-gray-100 text-gray-600 px-2 py-0.5 rounded-full">{animal.sex}</span>}
         </div>
         {animal.health_issues && <p className="text-sm text-gray-500 leading-relaxed">{animal.health_issues}</p>}

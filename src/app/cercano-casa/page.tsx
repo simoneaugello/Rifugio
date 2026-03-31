@@ -6,6 +6,31 @@ import { Search, Filter, Dog, Cat, Star, X } from 'lucide-react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { cn } from '@/lib/utils';
 
+const calculateAgeLabel = (birthDate?: string | null, fallbackAge?: string): string => {
+  if (birthDate) {
+    const birth = new Date(birthDate);
+    if (!Number.isNaN(birth.getTime())) {
+      const now = new Date();
+      let years = now.getFullYear() - birth.getFullYear();
+      let months = now.getMonth() - birth.getMonth();
+      const days = now.getDate() - birth.getDate();
+      if (days < 0) months -= 1;
+      if (months < 0) {
+        years -= 1;
+        months += 12;
+      }
+      if (years <= 0) {
+        const totalMonths = Math.max(0, (now.getFullYear() - birth.getFullYear()) * 12 + (now.getMonth() - birth.getMonth()));
+        if (totalMonths <= 1) return 'Cucciolo';
+        return `${totalMonths} mesi`;
+      }
+      if (years === 1) return '1 anno';
+      return `${years} anni`;
+    }
+  }
+  return fallbackAge || '';
+};
+
 function AnimalCard({ animal }: { animal: Animal }) {
   const imgSrc = animal.cover_image
     ? (animal.cover_image.startsWith('/img') || animal.cover_image.startsWith('/uploads') ? animal.cover_image : `http://localhost:3001/${animal.cover_image}`)
@@ -36,7 +61,7 @@ function AnimalCard({ animal }: { animal: Animal }) {
         <div className="flex justify-between items-start mb-4">
           <h3 className="text-2xl font-bold text-slate-typography font-serif">{animal.name}</h3>
           <span className="text-primary font-bold text-sm bg-primary/5 px-3 py-1 rounded-lg">
-            {animal.age}
+            {calculateAgeLabel(animal.birth_date as string | undefined, animal.age)}
           </span>
         </div>
         
@@ -54,8 +79,8 @@ function AnimalCard({ animal }: { animal: Animal }) {
           )}
         </div>
         
-        <p className="text-slate-typography/60 text-sm mb-8 line-clamp-2 leading-relaxed flex-grow italic">
-          {animal.health_issues || "In attesa di conoscere la sua storia..."}
+        <p className="text-slate-typography/60 text-sm mb-8 line-clamp-2 leading-relaxed flex-grow">
+          {animal.health_issues || "Descrizione in aggiornamento..."}
         </p>
         
         <Link
@@ -80,6 +105,7 @@ function CercanoCasaContent() {
   const [animals, setAnimals] = useState<Animal[]>([]);
   const [loading, setLoading] = useState(true);
   const [species, setSpecies] = useState(initialSpecies);
+  const [sex, setSex] = useState('');
   const [searchTerm, setSearchTerm] = useState('');
 
   useEffect(() => {
@@ -97,13 +123,24 @@ function CercanoCasaContent() {
     load();
   }, [species]);
 
-  const filteredAnimals = animals.filter(a => 
-    a.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    (a.breed && a.breed.toLowerCase().includes(searchTerm.toLowerCase()))
-  );
+  const filteredAnimals = animals.filter((a) => {
+    const term = searchTerm.toLowerCase();
+    const matchesSearch =
+      a.name.toLowerCase().includes(term) ||
+      (a.breed && a.breed.toLowerCase().includes(term));
+
+    const normalizedSex = (a.sex || '').toLowerCase();
+    const matchesSex =
+      !sex ||
+      (sex === 'Maschio' && (normalizedSex.includes('maschio') || normalizedSex === 'm')) ||
+      (sex === 'Femmina' && (normalizedSex.includes('femmina') || normalizedSex === 'f'));
+
+    return matchesSearch && matchesSex;
+  });
 
   const clearFilters = () => {
     setSpecies('');
+    setSex('');
     setSearchTerm('');
     router.push('/cercano-casa');
   };
@@ -111,28 +148,28 @@ function CercanoCasaContent() {
   return (
     <>
       {/* Header / Filters Section */}
-      <section className="bg-white border-b border-stone-100 pt-32 pb-16 sticky top-0 z-30 transition-all shadow-sm">
+      <section className="bg-white/95 backdrop-blur-sm border-b border-stone-100 pt-20 pb-4 sticky top-0 z-30 transition-all shadow-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-8 mb-10">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-4">
             <div>
-              <h1 className="text-4xl font-bold text-slate-typography font-serif mb-2">Cercano Casa</h1>
-              <p className="text-slate-typography/60">Tutti i nostri ospiti in attesa di una nuova famiglia.</p>
+              <h1 className="text-3xl font-bold text-slate-typography font-serif mb-1">Cercano Casa</h1>
+              <p className="text-sm text-slate-typography/60">Tutti i nostri ospiti in attesa di una nuova famiglia.</p>
             </div>
             
             <div className="relative group max-w-md w-full">
-              <Search className="absolute left-5 top-1/2 -translate-y-1/2 text-slate-typography/40 group-focus-within:text-primary transition-colors" size={20} />
+              <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-typography/40 group-focus-within:text-primary transition-colors" size={18} />
               <input
                 type="text"
                 placeholder="Cerca per nome o razza..."
-                className="w-full bg-soft-gray border-2 border-transparent focus:border-primary/20 focus:bg-white rounded-2xl py-4 pl-14 pr-6 outline-none transition-all font-medium text-slate-typography shadow-inner"
+                className="w-full bg-soft-gray border-2 border-transparent focus:border-primary/20 focus:bg-white rounded-xl py-2.5 pl-12 pr-4 outline-none transition-all font-medium text-slate-typography shadow-inner text-sm"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
               />
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-4">
-            <div className="flex bg-soft-gray p-1.5 rounded-2xl border border-stone-100">
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="flex bg-soft-gray p-1 rounded-xl border border-stone-100">
               {[
                 { id: '', label: 'Tutti', icon: Star },
                 { id: 'Cane', label: 'Cani', icon: Dog },
@@ -143,22 +180,43 @@ function CercanoCasaContent() {
                   key={opt.id}
                   onClick={() => setSpecies(opt.id)}
                   className={cn(
-                    'flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm font-bold transition-all active:scale-95',
+                    'flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold transition-all active:scale-95',
                     species === opt.id 
                       ? 'bg-white text-primary shadow-sm' 
                       : 'text-slate-typography/50 hover:text-slate-typography'
                   )}
                 >
-                  <opt.icon size={16} />
+                  <opt.icon size={14} />
                   {opt.label}
                 </button>
               ))}
             </div>
 
-            {(species || searchTerm) && (
+            <div className="flex bg-soft-gray p-1 rounded-xl border border-stone-100">
+              {[
+                { id: '', label: 'Sesso: Tutti' },
+                { id: 'Maschio', label: 'Maschi' },
+                { id: 'Femmina', label: 'Femmine' },
+              ].map((opt) => (
+                <button
+                  key={opt.id || 'all-sex'}
+                  onClick={() => setSex(opt.id)}
+                  className={cn(
+                    'px-4 py-2 rounded-lg text-xs font-bold transition-all active:scale-95',
+                    sex === opt.id
+                      ? 'bg-white text-primary shadow-sm'
+                      : 'text-slate-typography/50 hover:text-slate-typography'
+                  )}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+
+            {(species || sex || searchTerm) && (
               <button
                 onClick={clearFilters}
-                className="flex items-center gap-2 text-slate-typography/40 hover:text-primary text-sm font-bold px-4 py-2 hover:bg-primary/5 rounded-xl transition-all"
+                className="flex items-center gap-2 text-slate-typography/40 hover:text-primary text-xs font-bold px-3 py-2 hover:bg-primary/5 rounded-xl transition-all"
               >
                 <X size={16} /> Reset
               </button>
