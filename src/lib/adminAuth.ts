@@ -1,10 +1,14 @@
 // Shared admin auth helper for Next.js API routes
 import { NextRequest, NextResponse } from 'next/server';
-
-const ADMIN_TOKEN = process.env.ADMIN_TOKEN || 'ccdv-admin-token-secure-2026';
+import { ADMIN_COOKIE_NAME, isValidAdminSession } from './adminSession';
 
 export function checkAdminAuth(request: NextRequest): NextResponse | null {
   const auth = request.headers.get('authorization');
-  if (auth && auth === `Bearer ${ADMIN_TOKEN}`) return null; // Authorized
+  const bearerToken = auth?.startsWith('Bearer ') ? auth.slice(7) : undefined;
+  if (isValidAdminSession(bearerToken)) return null;
+
+  const cookieToken = request.cookies.get(ADMIN_COOKIE_NAME)?.value;
+  if (isValidAdminSession(cookieToken)) return null;
+
   return NextResponse.json({ error: 'Accesso non autorizzato.' }, { status: 403 });
 }

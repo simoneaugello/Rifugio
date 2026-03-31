@@ -5,7 +5,7 @@ import {
   adminCreateAnimal, adminDeleteAnimal, adminFetchAnimals, adminUpdateAnimal,
   adminCreateEvent, adminDeleteEvent, adminFetchEvents, adminUpdateEvent,
   adminCreateProduct, adminDeleteProduct, adminFetchProducts, adminUpdateProduct,
-  adminDeleteContact, adminFetchContacts,
+  adminDeleteContact, adminFetchContacts, adminLogout,
   type Animal, type ContactRequest, type Event, type Product
 } from '@/lib/api';
 import {
@@ -26,7 +26,6 @@ export default function AdminDashboard() {
   const [events, setEvents] = useState<Event[]>([]);
   const [contacts, setContacts] = useState<ContactRequest[]>([]);
   const [loading, setLoading] = useState(true);
-  const [token, setToken] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showForm, setShowForm] = useState(false);
@@ -145,31 +144,20 @@ export default function AdminDashboard() {
     return copy;
   };
 
-  useEffect(() => {
-    const t = localStorage.getItem('adminToken');
-    if (!t) {
-      router.push('/admin');
-      return;
-    }
-    setToken(t);
-  }, [router]);
-
   const loadData = useCallback(async () => {
-    if (!token) return;
     setLoading(true);
     try {
-      if (activeTab === 'animali') setAnimals(await adminFetchAnimals(token));
-      if (activeTab === 'prodotti') setProducts(await adminFetchProducts(token));
-      if (activeTab === 'eventi') setEvents(await adminFetchEvents(token));
-      if (activeTab === 'contatti') setContacts(await adminFetchContacts(token));
+      if (activeTab === 'animali') setAnimals(await adminFetchAnimals());
+      if (activeTab === 'prodotti') setProducts(await adminFetchProducts());
+      if (activeTab === 'eventi') setEvents(await adminFetchEvents());
+      if (activeTab === 'contatti') setContacts(await adminFetchContacts());
     } catch (err) {
       console.error(err);
-      localStorage.removeItem('adminToken');
       router.push('/admin');
     } finally {
       setLoading(false);
     }
-  }, [activeTab, router, token]);
+  }, [activeTab, router]);
 
   useEffect(() => {
     loadData();
@@ -179,16 +167,16 @@ export default function AdminDashboard() {
     if (!confirm('Sei sicuro di voler eliminare questo elemento?')) return;
     try {
       if (activeTab === 'animali') {
-        await adminDeleteAnimal(token!, id);
+        await adminDeleteAnimal(id);
         setAnimals(prev => prev.filter(a => a.id !== id));
       } else if (activeTab === 'prodotti') {
-        await adminDeleteProduct(token!, id);
+        await adminDeleteProduct(id);
         setProducts(prev => prev.filter(p => p.id !== id));
       } else if (activeTab === 'eventi') {
-        await adminDeleteEvent(token!, id);
+        await adminDeleteEvent(id);
         setEvents(prev => prev.filter(e => e.id !== id));
       } else if (activeTab === 'contatti') {
-        await adminDeleteContact(token!, id);
+        await adminDeleteContact(id);
         setContacts(prev => prev.filter(c => c.id !== id));
       }
     } catch (err) {
@@ -196,8 +184,8 @@ export default function AdminDashboard() {
     }
   };
 
-  const handleLogout = () => {
-    localStorage.removeItem('adminToken');
+  const handleLogout = async () => {
+    await adminLogout();
     router.push('/admin');
   };
 
@@ -280,7 +268,6 @@ export default function AdminDashboard() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!token) return;
     setFormError(null);
     setIsSubmitting(true);
     try {
@@ -290,11 +277,11 @@ export default function AdminDashboard() {
         const payload = { ...animalForm, age: ageLabel };
         Object.entries(payload).forEach(([key, value]) => fd.append(key, String(value)));
         for (const file of animalNewImages) fd.append('images', file);
-        if (formMode === 'create') await adminCreateAnimal(token, fd);
+        if (formMode === 'create') await adminCreateAnimal(fd);
         else if (editingId) {
           fd.append('removed_images', JSON.stringify(animalRemovedImages));
           fd.append('ordered_existing_images', JSON.stringify(animalExistingImages));
-          await adminUpdateAnimal(token, editingId, fd);
+          await adminUpdateAnimal(editingId, fd);
         }
       }
 
@@ -302,11 +289,11 @@ export default function AdminDashboard() {
         const fd = new FormData();
         Object.entries(productForm).forEach(([key, value]) => fd.append(key, String(value)));
         for (const file of productNewImages) fd.append('images', file);
-        if (formMode === 'create') await adminCreateProduct(token, fd);
+        if (formMode === 'create') await adminCreateProduct(fd);
         else if (editingId) {
           fd.append('removed_images', JSON.stringify(productRemovedImages));
           fd.append('ordered_existing_images', JSON.stringify(productExistingImages));
-          await adminUpdateProduct(token, editingId, fd);
+          await adminUpdateProduct(editingId, fd);
         }
       }
 
@@ -322,10 +309,10 @@ export default function AdminDashboard() {
         fd.append('booking_phone', eventForm.booking_phone);
         fd.append('is_past', String(eventForm.is_past));
         if (eventNewCover) fd.append('cover_image', eventNewCover);
-        if (formMode === 'create') await adminCreateEvent(token, fd);
+        if (formMode === 'create') await adminCreateEvent(fd);
         else if (editingId) {
           fd.append('existing_cover', eventRemoveCover ? '' : eventExistingCover);
-          await adminUpdateEvent(token, editingId, fd);
+          await adminUpdateEvent(editingId, fd);
         }
       }
 

@@ -102,11 +102,15 @@ export async function sendContactForm(data: {
   return res.json();
 }
 
+const adminAuthHeaders = (token?: string): HeadersInit =>
+  token ? { Authorization: `Bearer ${token}` } : {};
+
 // --- Admin API ---
-export async function adminLogin(password: string): Promise<{ token: string }> {
+export async function adminLogin(password: string): Promise<{ message: string }> {
   const res = await fetch(`${API_BASE}/api/admin/login`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
+    credentials: 'include',
     body: JSON.stringify({ password }),
   });
   if (!res.ok) {
@@ -116,19 +120,28 @@ export async function adminLogin(password: string): Promise<{ token: string }> {
   return res.json();
 }
 
-export async function adminFetchAnimals(token: string): Promise<Animal[]> {
+export async function adminLogout(): Promise<void> {
+  await fetch(`${API_BASE}/api/admin/logout`, {
+    method: 'POST',
+    credentials: 'include',
+  });
+}
+
+export async function adminFetchAnimals(token?: string): Promise<Animal[]> {
   const res = await fetch(`${API_BASE}/api/admin/animals`, {
-    headers: { Authorization: `Bearer ${token}` },
+    headers: adminAuthHeaders(token),
+    credentials: 'include',
     cache: 'no-store',
   });
   if (!res.ok) throw new Error('Non autorizzato');
   return res.json();
 }
 
-export async function adminCreateAnimal(token: string, formData: FormData): Promise<{ id: number }> {
+export async function adminCreateAnimal(formData: FormData, token?: string): Promise<{ id: number }> {
   const res = await fetch(`${API_BASE}/api/admin/animals`, {
     method: 'POST',
-    headers: { Authorization: `Bearer ${token}` },
+    headers: adminAuthHeaders(token),
+    credentials: 'include',
     body: formData,
   });
   if (!res.ok) {
@@ -138,10 +151,11 @@ export async function adminCreateAnimal(token: string, formData: FormData): Prom
   return res.json();
 }
 
-export async function adminUpdateAnimal(token: string, id: number, formData: FormData): Promise<void> {
+export async function adminUpdateAnimal(id: number, formData: FormData, token?: string): Promise<void> {
   const res = await fetch(`${API_BASE}/api/admin/animals/${id}`, {
     method: 'PUT',
-    headers: { Authorization: `Bearer ${token}` },
+    headers: adminAuthHeaders(token),
+    credentials: 'include',
     body: formData,
   });
   if (!res.ok) {
@@ -150,44 +164,49 @@ export async function adminUpdateAnimal(token: string, id: number, formData: For
   }
 }
 
-export async function adminDeleteAnimal(token: string, id: number): Promise<void> {
+export async function adminDeleteAnimal(id: number, token?: string): Promise<void> {
   const res = await fetch(`${API_BASE}/api/admin/animals/${id}`, {
     method: 'DELETE',
-    headers: { Authorization: `Bearer ${token}` },
+    headers: adminAuthHeaders(token),
+    credentials: 'include',
   });
   if (!res.ok) throw new Error('Errore eliminazione animale');
 }
 
-export async function adminFetchContacts(token: string): Promise<ContactRequest[]> {
+export async function adminFetchContacts(token?: string): Promise<ContactRequest[]> {
   const res = await fetch(`${API_BASE}/api/admin/contacts`, {
-    headers: { Authorization: `Bearer ${token}` },
+    headers: adminAuthHeaders(token),
+    credentials: 'include',
     cache: 'no-store',
   });
   if (!res.ok) throw new Error('Non autorizzato');
   return res.json();
 }
 
-export async function adminDeleteContact(token: string, id: number): Promise<void> {
+export async function adminDeleteContact(id: number, token?: string): Promise<void> {
   const res = await fetch(`${API_BASE}/api/admin/contacts/${id}`, {
     method: 'DELETE',
-    headers: { Authorization: `Bearer ${token}` },
+    headers: adminAuthHeaders(token),
+    credentials: 'include',
   });
   if (!res.ok) throw new Error('Errore eliminazione messaggio');
 }
 
-export async function adminFetchProducts(token: string): Promise<Product[]> {
+export async function adminFetchProducts(token?: string): Promise<Product[]> {
   const res = await fetch(`${API_BASE}/api/admin/products`, {
-    headers: { Authorization: `Bearer ${token}` },
+    headers: adminAuthHeaders(token),
+    credentials: 'include',
     cache: 'no-store',
   });
   if (!res.ok) throw new Error('Non autorizzato');
   return res.json();
 }
 
-export async function adminCreateProduct(token: string, formData: FormData): Promise<{ id: number }> {
+export async function adminCreateProduct(formData: FormData, token?: string): Promise<{ id: number }> {
   const res = await fetch(`${API_BASE}/api/admin/products`, {
     method: 'POST',
-    headers: { Authorization: `Bearer ${token}` },
+    headers: adminAuthHeaders(token),
+    credentials: 'include',
     body: formData,
   });
   if (!res.ok) {
@@ -197,10 +216,11 @@ export async function adminCreateProduct(token: string, formData: FormData): Pro
   return res.json();
 }
 
-export async function adminUpdateProduct(token: string, id: number, formData: FormData): Promise<void> {
+export async function adminUpdateProduct(id: number, formData: FormData, token?: string): Promise<void> {
   const res = await fetch(`${API_BASE}/api/admin/products/${id}`, {
     method: 'PUT',
-    headers: { Authorization: `Bearer ${token}` },
+    headers: adminAuthHeaders(token),
+    credentials: 'include',
     body: formData,
   });
   if (!res.ok) {
@@ -209,27 +229,30 @@ export async function adminUpdateProduct(token: string, id: number, formData: Fo
   }
 }
 
-export async function adminDeleteProduct(token: string, id: number): Promise<void> {
+export async function adminDeleteProduct(id: number, token?: string): Promise<void> {
   const res = await fetch(`${API_BASE}/api/admin/products/${id}`, {
     method: 'DELETE',
-    headers: { Authorization: `Bearer ${token}` },
+    headers: adminAuthHeaders(token),
+    credentials: 'include',
   });
   if (!res.ok) throw new Error('Errore eliminazione prodotto');
 }
 
-export async function adminFetchEvents(token: string): Promise<Event[]> {
+export async function adminFetchEvents(token?: string): Promise<Event[]> {
   const res = await fetch(`${API_BASE}/api/admin/events`, {
-    headers: { Authorization: `Bearer ${token}` },
+    headers: adminAuthHeaders(token),
+    credentials: 'include',
     cache: 'no-store',
   });
   if (!res.ok) throw new Error('Non autorizzato');
   return res.json();
 }
 
-export async function adminCreateEvent(token: string, formData: FormData): Promise<{ id: number }> {
+export async function adminCreateEvent(formData: FormData, token?: string): Promise<{ id: number }> {
   const res = await fetch(`${API_BASE}/api/admin/events`, {
     method: 'POST',
-    headers: { Authorization: `Bearer ${token}` },
+    headers: adminAuthHeaders(token),
+    credentials: 'include',
     body: formData,
   });
   if (!res.ok) {
@@ -239,10 +262,11 @@ export async function adminCreateEvent(token: string, formData: FormData): Promi
   return res.json();
 }
 
-export async function adminUpdateEvent(token: string, id: number, formData: FormData): Promise<void> {
+export async function adminUpdateEvent(id: number, formData: FormData, token?: string): Promise<void> {
   const res = await fetch(`${API_BASE}/api/admin/events/${id}`, {
     method: 'PUT',
-    headers: { Authorization: `Bearer ${token}` },
+    headers: adminAuthHeaders(token),
+    credentials: 'include',
     body: formData,
   });
   if (!res.ok) {
@@ -251,10 +275,11 @@ export async function adminUpdateEvent(token: string, id: number, formData: Form
   }
 }
 
-export async function adminDeleteEvent(token: string, id: number): Promise<void> {
+export async function adminDeleteEvent(id: number, token?: string): Promise<void> {
   const res = await fetch(`${API_BASE}/api/admin/events/${id}`, {
     method: 'DELETE',
-    headers: { Authorization: `Bearer ${token}` },
+    headers: adminAuthHeaders(token),
+    credentials: 'include',
   });
   if (!res.ok) throw new Error('Errore eliminazione evento');
 }

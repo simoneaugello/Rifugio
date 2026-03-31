@@ -17,11 +17,11 @@ export default function AdminPage() {
     setLoading(true);
 
     try {
-      const { token } = await adminLogin(password);
-      localStorage.setItem('adminToken', token);
+      await adminLogin(password);
       router.push('/admin/dashboard');
-    } catch (err: any) {
-      setError(err.message || 'Password errata');
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : 'Password errata';
+      setError(message);
     } finally {
       setLoading(false);
     }

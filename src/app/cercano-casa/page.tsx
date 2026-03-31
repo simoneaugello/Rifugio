@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { fetchAnimals, type Animal } from '@/lib/api';
-import { Search, Filter, Dog, Cat, Star, X } from 'lucide-react';
+import { Search, Dog, Cat, Star, X, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { cn } from '@/lib/utils';
 
@@ -32,16 +32,41 @@ const calculateAgeLabel = (birthDate?: string | null, fallbackAge?: string): str
 };
 
 function AnimalCard({ animal }: { animal: Animal }) {
-  const imgSrc = animal.cover_image
-    ? (animal.cover_image.startsWith('/img') || animal.cover_image.startsWith('/uploads') ? animal.cover_image : `http://localhost:3001/${animal.cover_image}`)
-    : null;
+  const [currentImg, setCurrentImg] = useState(0);
+  const images = animal.cover_image
+    ? [animal.cover_image, ...(animal.images || [])]
+    : animal.images?.length
+      ? animal.images
+      : [];
+
+  const normalizedImages = Array.from(
+    new Set(
+      images
+        .filter(Boolean)
+        .map((img) =>
+          img.startsWith('/img') || img.startsWith('/uploads') ? img : `http://localhost:3001/${img}`
+        )
+    )
+  );
+
+  const next = (e: React.MouseEvent) => {
+    e.preventDefault();
+    if (normalizedImages.length <= 1) return;
+    setCurrentImg((prev) => (prev + 1) % normalizedImages.length);
+  };
+
+  const prev = (e: React.MouseEvent) => {
+    e.preventDefault();
+    if (normalizedImages.length <= 1) return;
+    setCurrentImg((prev) => (prev - 1 + normalizedImages.length) % normalizedImages.length);
+  };
 
   return (
     <div className="group bg-white rounded-[2.5rem] overflow-hidden border border-stone-200 shadow-sm hover:shadow-xl transition-all duration-500 flex flex-col h-full">
       <div className="relative h-72 overflow-hidden bg-stone-100">
-        {imgSrc ? (
+        {normalizedImages.length > 0 ? (
           <img
-            src={imgSrc}
+            src={normalizedImages[currentImg]}
             alt={animal.name}
             className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
           />
@@ -49,6 +74,33 @@ function AnimalCard({ animal }: { animal: Animal }) {
           <div className="w-full h-full flex items-center justify-center text-stone-300">
             {animal.species === 'Cane' ? <Dog size={64} /> : animal.species === 'Gatto' ? <Cat size={64} /> : <Star size={64} />}
           </div>
+        )}
+        {normalizedImages.length > 1 && (
+          <>
+            <button
+              onClick={prev}
+              className="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 bg-white/85 rounded-full flex items-center justify-center text-slate-typography shadow-sm opacity-0 group-hover:opacity-100 transition-opacity hover:bg-white"
+            >
+              <ChevronLeft size={18} />
+            </button>
+            <button
+              onClick={next}
+              className="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 bg-white/85 rounded-full flex items-center justify-center text-slate-typography shadow-sm opacity-0 group-hover:opacity-100 transition-opacity hover:bg-white"
+            >
+              <ChevronRight size={18} />
+            </button>
+            <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-1.5">
+              {normalizedImages.map((_, i) => (
+                <div
+                  key={i}
+                  className={cn(
+                    'h-1.5 rounded-full transition-all',
+                    i === currentImg ? 'w-4 bg-primary' : 'w-1.5 bg-white/80'
+                  )}
+                />
+              ))}
+            </div>
+          </>
         )}
         <div className="absolute top-4 right-4 flex flex-col gap-2">
           <span className="bg-white/90 backdrop-blur-sm text-slate-typography px-4 py-1.5 rounded-full text-xs font-bold shadow-sm border border-white/20">
@@ -155,20 +207,19 @@ function CercanoCasaContent() {
               <h1 className="text-3xl font-bold text-slate-typography font-serif mb-1">Cercano Casa</h1>
               <p className="text-sm text-slate-typography/60">Tutti i nostri ospiti in attesa di una nuova famiglia.</p>
             </div>
-            
-            <div className="relative group max-w-md w-full">
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="relative group w-full md:w-[320px] lg:w-[360px]">
               <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-typography/40 group-focus-within:text-primary transition-colors" size={18} />
               <input
                 type="text"
                 placeholder="Cerca per nome o razza..."
-                className="w-full bg-soft-gray border-2 border-transparent focus:border-primary/20 focus:bg-white rounded-xl py-2.5 pl-12 pr-4 outline-none transition-all font-medium text-slate-typography shadow-inner text-sm"
+                className="w-full h-10 bg-soft-gray border-2 border-transparent focus:border-primary/20 focus:bg-white rounded-xl pl-12 pr-4 outline-none transition-all font-medium text-slate-typography shadow-inner text-sm"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
               />
             </div>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-3">
             <div className="flex bg-soft-gray p-1 rounded-xl border border-stone-100">
               {[
                 { id: '', label: 'Tutti', icon: Star },

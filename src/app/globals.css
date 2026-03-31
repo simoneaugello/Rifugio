@@ -19,12 +19,6 @@
   --foreground: #3A3530;
 }
 
-/* Zampe SVG come pattern di sfondo dinamico */
-@keyframes driftPaws {
-  0%   { background-position: 0px 0px; }
-  100% { background-position: 180px 180px; }
-}
-
 body {
   background-color: var(--background);
   color: var(--foreground);
@@ -32,17 +26,13 @@ body {
   position: relative;
 }
 
-/* Overlay zampe: pseudo-elemento sul body */
-body::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: -1;
-  opacity: 0.045;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90' viewBox='0 0 90 90'%3E%3Cg fill='%230D9488'%3E%3Cellipse cx='20' cy='12' rx='5' ry='6'/%3E%3Cellipse cx='30' cy='8' rx='4' ry='5'/%3E%3Cellipse cx='40' cy='10' rx='4' ry='5'/%3E%3Cellipse cx='48' cy='16' rx='4' ry='5'/%3E%3Cpath d='M18 22 Q34 14 50 24 Q46 38 34 42 Q22 38 18 22Z'/%3E%3C/g%3E%3C/svg%3E");
-  background-size: 90px 90px;
-  animation: driftPaws 30s linear infinite;
+/* Hard reset for any legacy decorative paw overlays */
+body::before,
+body::after {
+  content: none !important;
+  background: none !important;
+  animation: none !important;
+  display: none !important;
 }
 
 .bg-alternating {
