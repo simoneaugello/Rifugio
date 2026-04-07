@@ -16,7 +16,7 @@ import { useRouter } from 'next/navigation';
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
 
-type Tab = 'animali' | 'prodotti' | 'eventi' | 'progetti' | 'contatti';
+type Tab = 'animali' | 'scuderia' | 'prodotti' | 'eventi' | 'progetti' | 'contatti';
 type FormTab = Exclude<Tab, 'contatti'>;
 type FormMode = 'create' | 'edit';
 
@@ -89,6 +89,7 @@ export default function AdminDashboard() {
   const [projectExistingCover, setProjectExistingCover] = useState<string>('');
   const [projectRemoveCover, setProjectRemoveCover] = useState(false);
   const router = useRouter();
+  const animalSpeciesOptions = formType === 'scuderia' ? ['Cavallo', 'Asino'] : ['Cane', 'Gatto'];
 
   const calculateAgeLabel = (birthDate: string): string => {
     if (!birthDate) return '';
@@ -177,7 +178,8 @@ export default function AdminDashboard() {
   const loadData = useCallback(async () => {
     setLoading(true);
     try {
-      if (activeTab === 'animali') setAnimals(await adminFetchAnimals());
+      if (activeTab === 'animali') setAnimals(await adminFetchAnimals(undefined, 'animali'));
+      if (activeTab === 'scuderia') setAnimals(await adminFetchAnimals(undefined, 'scuderia'));
       if (activeTab === 'prodotti') setProducts(await adminFetchProducts());
       if (activeTab === 'eventi') setEvents(await adminFetchEvents());
       if (activeTab === 'progetti') setProjects(await adminFetchProjects());
@@ -197,7 +199,7 @@ export default function AdminDashboard() {
   const handleDelete = async (id: number) => {
     if (!confirm('Sei sicuro di voler eliminare questo elemento?')) return;
     try {
-      if (activeTab === 'animali') {
+      if (activeTab === 'animali' || activeTab === 'scuderia') {
         await adminDeleteAnimal(id);
         setAnimals(prev => prev.filter(a => a.id !== id));
       } else if (activeTab === 'prodotti') {
@@ -241,7 +243,7 @@ export default function AdminDashboard() {
     setFormType(activeTab);
     setEditingId(item.id);
 
-    if (activeTab === 'animali') {
+    if (activeTab === 'animali' || activeTab === 'scuderia') {
       const a = item as Animal;
       setAnimalForm({
         name: a.name || '',
@@ -322,7 +324,7 @@ export default function AdminDashboard() {
     setFormError(null);
     setIsSubmitting(true);
     try {
-      if (formType === 'animali') {
+      if (formType === 'animali' || formType === 'scuderia') {
         const fd = new FormData();
         const ageLabel = animalForm.birth_date ? calculateAgeLabel(animalForm.birth_date) : animalForm.age;
         const payload = { ...animalForm, age: ageLabel };
@@ -397,7 +399,8 @@ export default function AdminDashboard() {
   };
 
   const sidebarItems = [
-    { id: 'animali', label: 'Animali', icon: Dog },
+    { id: 'animali', label: 'Cercano Casa', icon: Dog },
+    { id: 'scuderia', label: 'Scuderia', icon: Dog },
     { id: 'prodotti', label: 'Negozio', icon: ShoppingBag },
     { id: 'eventi', label: 'Eventi', icon: Calendar },
     { id: 'progetti', label: 'Progetti', icon: Briefcase },
@@ -447,7 +450,7 @@ export default function AdminDashboard() {
       <main className="flex-grow p-12">
         <header className="flex justify-between items-center mb-12">
           <div>
-            <h1 className="text-4xl font-bold text-slate-typography font-serif capitalize">{activeTab}</h1>
+            <h1 className="text-4xl font-bold text-slate-typography font-serif capitalize">{sidebarItems.find(i => i.id === activeTab)?.label || activeTab}</h1>
             <p className="text-slate-typography/50 font-medium">Gestione contenuti del sito</p>
           </div>
           
@@ -468,7 +471,7 @@ export default function AdminDashboard() {
               <table className="w-full text-left">
                 <thead className="bg-soft-gray/50 border-b border-stone-100">
                   <tr>
-                    {activeTab === 'animali' && (
+                    {(activeTab === 'animali' || activeTab === 'scuderia') && (
                       <>
                         <th className="px-8 py-5 text-xs font-black uppercase text-slate-typography/40 tracking-widest">Nome</th>
                         <th className="px-8 py-5 text-xs font-black uppercase text-slate-typography/40 tracking-widest">Specie/Razza</th>
@@ -508,7 +511,7 @@ export default function AdminDashboard() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-stone-50">
-                  {activeTab === 'animali' && animals.map(a => (
+                  {(activeTab === 'animali' || activeTab === 'scuderia') && animals.map(a => (
                     <tr key={a.id} className="hover:bg-soft-gray/30 transition-colors">
                       <td className="px-8 py-6">
                         <div className="flex items-center gap-4">
@@ -588,7 +591,7 @@ export default function AdminDashboard() {
               </table>
             </div>
             
-            {((activeTab === 'animali' && animals.length === 0) || 
+            {(((activeTab === 'animali' || activeTab === 'scuderia') && animals.length === 0) || 
               (activeTab === 'contatti' && contacts.length === 0) ||
               (activeTab === 'prodotti' && products.length === 0) ||
               (activeTab === 'eventi' && events.length === 0) ||
@@ -614,7 +617,7 @@ export default function AdminDashboard() {
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-4">
-              {formType === 'animali' && (
+              {(formType === 'animali' || formType === 'scuderia') && (
                 <>
                   <input
                     className="w-full border rounded-xl px-4 py-3"
@@ -630,11 +633,9 @@ export default function AdminDashboard() {
                     required
                   >
                     <option value="">Specie*</option>
-                    <option value="Cane">Cane</option>
-                    <option value="Gatto">Gatto</option>
-                    <option value="Cavallo">Cavallo</option>
-                    <option value="Pony">Pony</option>
-                    <option value="Asino">Asino</option>
+                    {animalSpeciesOptions.map((species) => (
+                      <option key={species} value={species}>{species}</option>
+                    ))}
                   </select>
                   <input
                     className="w-full border rounded-xl px-4 py-3"

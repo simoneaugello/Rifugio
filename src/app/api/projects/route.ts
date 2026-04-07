@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { dbAll } from '@/lib/db';
+import { supabase } from '@/lib/supabaseClient';
 
 interface ProjectRow {
   id: number;
@@ -29,11 +29,12 @@ function parseActivities(raw: string | null | undefined): string[] {
 
 export async function GET() {
   try {
-    const rows = await dbAll<ProjectRow>('SELECT * FROM projects ORDER BY date ASC', []);
+    const { data: rows, error } = await supabase.from('projects').select('*').order('date', { ascending: true });
+    if (error) throw error;
     const today = new Date();
     today.setHours(0, 0, 0, 0);
 
-    const projects = rows
+    const projects = (rows || [])
       .map((r) => ({
         ...r,
         activities: parseActivities(r.activities),

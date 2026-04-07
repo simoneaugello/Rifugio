@@ -22,6 +22,7 @@ export interface Animal {
   // Admin only
   past_history?: string;
 }
+export type AnimalGroup = 'animali' | 'scuderia';
 
 export interface ContactRequest {
   id: number;
@@ -74,8 +75,9 @@ export interface Project {
 }
 
 // --- Public API ---
-export async function fetchAnimals(params?: { species?: string; status?: string; size?: string }): Promise<Animal[]> {
+export async function fetchAnimals(params?: { group?: AnimalGroup; species?: string; status?: string; size?: string }): Promise<Animal[]> {
   const query = new URLSearchParams();
+  if (params?.group) query.set('group', params.group);
   if (params?.species) query.set('species', params.species);
   if (params?.status) query.set('status', params.status);
   if (params?.size) query.set('size', params.size);
@@ -148,8 +150,12 @@ export async function adminLogout(): Promise<void> {
   });
 }
 
-export async function adminFetchAnimals(token?: string): Promise<Animal[]> {
-  const res = await fetch(`${API_BASE}/api/admin/animals`, {
+export async function adminFetchAnimals(token?: string, group?: AnimalGroup): Promise<Animal[]> {
+  const query = new URLSearchParams();
+  if (group) query.set('group', group);
+  const suffix = query.toString() ? `?${query.toString()}` : '';
+
+  const res = await fetch(`${API_BASE}/api/admin/animals${suffix}`, {
     headers: adminAuthHeaders(token),
     credentials: 'include',
     cache: 'no-store',

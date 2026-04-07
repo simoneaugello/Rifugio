@@ -152,7 +152,8 @@ import { Suspense } from 'react';
 function CercanoCasaContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
-  const initialSpecies = searchParams.get('species') || '';
+  const initialSpeciesParam = searchParams.get('species') || '';
+  const initialSpecies = ['Cane', 'Gatto'].includes(initialSpeciesParam) ? initialSpeciesParam : '';
   
   const [animals, setAnimals] = useState<Animal[]>([]);
   const [loading, setLoading] = useState(true);
@@ -164,7 +165,7 @@ function CercanoCasaContent() {
     async function load() {
       setLoading(true);
       try {
-        const data = await fetchAnimals({ species: species || undefined });
+        const data = await fetchAnimals({ group: 'animali', species: species || undefined });
         setAnimals(data);
       } catch (err) {
         console.error(err);
@@ -225,7 +226,6 @@ function CercanoCasaContent() {
                 { id: '', label: 'Tutti', icon: Star },
                 { id: 'Cane', label: 'Cani', icon: Dog },
                 { id: 'Gatto', label: 'Gatti', icon: Cat },
-                { id: 'Cavallo', label: 'Equini', icon: Star },
               ].map(opt => (
                 <button
                   key={opt.id}

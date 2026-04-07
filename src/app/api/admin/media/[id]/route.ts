@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { dbRun } from '@/lib/db';
 import { checkAdminAuth } from '@/lib/adminAuth';
+import { supabase } from '@/lib/supabaseAdmin';
 
 export async function DELETE(
   request: NextRequest,
@@ -11,7 +11,9 @@ export async function DELETE(
 
   try {
     const { id } = await params;
-    await dbRun(`DELETE FROM media WHERE id = ?`, [id]);
+    const idNum = Number(id);
+    const { error } = await supabase.from('media').delete().eq('id', idNum);
+    if (error) throw error;
     return NextResponse.json({ message: 'Media eliminato.' });
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : 'Unknown error';

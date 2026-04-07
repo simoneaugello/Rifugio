@@ -1,14 +1,37 @@
 import { NextResponse } from 'next/server';
-import { dbAll } from '@/lib/db';
+import { supabase } from '@/lib/supabaseClient';
 
 export async function GET() {
   try {
-    const products = await dbAll('SELECT * FROM products ORDER BY created_at DESC');
-    for (const p of products as any[]) {
-      const media = await dbAll('SELECT url FROM product_media WHERE product_id = ? ORDER BY sort_order ASC, id ASC', [p.id]);
-      p.images = media.map((m: any) => m.url);
-    }
-    return NextResponse.json(products);
+    const { data: products, error } = await supabase
+      .from('products')
+      .select('*')
+      .order('created_at', { ascending: false });
+    if (error) throw error;
+
+    const ids = (products || []).map((p) => p.id);
+    const { data: mediaRows, error: mediaError } = ids.length
+      ? await supabase
+          .from('product_media')
+          .select('product_id,url')
+          .in('product_id', ids)
+          .order('sort_order', { ascending: true })
+          .order('id', { ascending: true })
+      : { data: [], error: null };
+    if (mediaError) throw mediaError;
+
+    const mediaByProduct = new Map<number, string[]>();
+    (mediaRows || []).forEach((m: { product_id: number; url: string }) => {
+      const current = mediaByProduct.get(m.product_id) || [];
+      current.push(m.url);
+      mediaByProduct.set(m.product_id, current);
+    });
+
+    const enriched = (products || []).map((p) => ({
+      ...p,
+      images: mediaByProduct.get(p.id) || [],
+    }));
+    return NextResponse.json(enriched);
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : 'Unknown error';
     return NextResponse.json({ error: message }, { status: 500 });

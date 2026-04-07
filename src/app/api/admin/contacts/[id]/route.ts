@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { dbRun } from '@/lib/db';
 import { checkAdminAuth } from '@/lib/adminAuth';
+import { supabase } from '@/lib/supabaseAdmin';
 
 export async function DELETE(
   request: NextRequest,
@@ -15,8 +15,12 @@ export async function DELETE(
     if (!Number.isInteger(idNum) || idNum <= 0) {
       return NextResponse.json({ error: 'ID messaggio non valido' }, { status: 400 });
     }
-    const result = await dbRun(`DELETE FROM contact_requests WHERE id = ?`, [idNum]);
-    if (result.changes === 0) {
+    const { error, count } = await supabase
+      .from('contact_requests')
+      .delete({ count: 'exact' })
+      .eq('id', idNum);
+    if (error) throw error;
+    if (!count) {
       return NextResponse.json({ error: 'Messaggio non trovato' }, { status: 404 });
     }
     return NextResponse.json({ message: 'Messaggio eliminato.' });

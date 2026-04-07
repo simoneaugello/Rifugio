@@ -1,9 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { dbRun, dbGet, dbAll } from '@/lib/db';
 import { checkAdminAuth } from '@/lib/adminAuth';
 import { unlink } from 'fs/promises';
 import path from 'path';
 import { saveOptimizedImage } from '@/lib/imageUpload';
+import { supabase } from '@/lib/supabaseAdmin';
+
+const ALLOWED_SPECIES = new Set(['Cane', 'Gatto', 'Cavallo', 'Asino']);
 
 // PUT update animal
 export async function PUT(
@@ -32,6 +34,13 @@ export async function PUT(
     const status = formData.get('status') as string || 'Disponibile';
     const size = formData.get('size') as string || '';
 
+    if (!name || !species) {
+      return NextResponse.json({ error: 'Nome e specie sono obbligatori.' }, { status: 400 });
+    }
+    if (!ALLOWED_SPECIES.has(species)) {
+      return NextResponse.json({ error: 'Specie non valida.' }, { status: 400 });
+    }
+
     // Handle file uploads
     const files = formData.getAll('images') as File[];
     const removedImagesJson = formData.get('removed_images') as string || '[]';
@@ -50,15 +59,26 @@ export async function PUT(
       }
     }
 
-    const coverQuery = cover ? ', cover_image = ?' : '';
-    const sqlParams: (string | number | null)[] = [name, species, breed, age, birth_date, sex, sterilized, health_booklet, microchip, health_issues, diet, past_history, status, size];
-    if (cover) sqlParams.push(cover);
-    sqlParams.push(id);
+    const payload: Record<string, unknown> = {
+      name,
+      species,
+      breed,
+      age,
+      birth_date,
+      sex,
+      sterilized: !!sterilized,
+      health_booklet: !!health_booklet,
+      microchip: !!microchip,
+      health_issues,
+      diet,
+      past_history,
+      status,
+      size,
+    };
+    if (cover) payload.cover_image = cover;
 
-    await dbRun(
-      `UPDATE animals SET name=?, species=?, breed=?, age=?, birth_date=?, sex=?, sterilized=?, health_booklet=?, microchip=?, health_issues=?, diet=?, past_history=?, status=?, size=?${coverQuery} WHERE id=?`,
-      sqlParams
-    );
+    const { error: updateError } = await supabase.from('animals').update(payload).eq('id', Number(id));
+    if (updateError) throw updateError;
 
     for (const url of removedImages) {
       if (url.startsWith('/uploads/')) {
@@ -68,25 +88,50 @@ export async function PUT(
           console.error('Error deleting image file:', e);
         }
       }
-      await dbRun('DELETE FROM media WHERE animal_id = ? AND url = ?', [id, url]);
+      const { error: deleteMediaError } = await supabase
+        .from('media')
+        .delete()
+        .eq('animal_id', Number(id))
+        .eq('url', url);
+      if (deleteMediaError) throw deleteMediaError;
     }
 
     let nextOrder = 0;
     for (const url of orderedExistingImages) {
       if (!removedImages.includes(url)) {
-        await dbRun('UPDATE media SET sort_order = ? WHERE animal_id = ? AND url = ?', [nextOrder, id, url]);
+        const { error: reorderError } = await supabase
+          .from('media')
+          .update({ sort_order: nextOrder })
+          .eq('animal_id', Number(id))
+          .eq('url', url);
+        if (reorderError) throw reorderError;
         nextOrder += 1;
       }
     }
 
     for (const url of uploadedUrls) {
-      await dbRun(`INSERT INTO media (animal_id, url, sort_order) VALUES (?, ?, ?)`, [id, url, nextOrder]);
+      const { error: insertMediaError } = await supabase
+        .from('media')
+        .insert({ animal_id: Number(id), url, sort_order: nextOrder });
+      if (insertMediaError) throw insertMediaError;
       nextOrder += 1;
     }
 
     // Reset cover_image to the first available media to prevent broken covers if the old one was deleted
-    const firstMedia = await dbGet('SELECT url FROM media WHERE animal_id = ? ORDER BY sort_order ASC, id ASC LIMIT 1', [id]);
-    await dbRun('UPDATE animals SET cover_image = ? WHERE id = ?', [(firstMedia as any)?.url || null, id]);
+    const { data: firstMedia, error: firstMediaError } = await supabase
+      .from('media')
+      .select('url')
+      .eq('animal_id', Number(id))
+      .order('sort_order', { ascending: true })
+      .order('id', { ascending: true })
+      .limit(1)
+      .maybeSingle();
+    if (firstMediaError) throw firstMediaError;
+    const { error: coverUpdateError } = await supabase
+      .from('animals')
+      .update({ cover_image: firstMedia?.url || null })
+      .eq('id', Number(id));
+    if (coverUpdateError) throw coverUpdateError;
 
     return NextResponse.json({ message: 'Animale aggiornato con successo!' });
   } catch (err: unknown) {
@@ -106,9 +151,13 @@ export async function DELETE(
   try {
     const { id } = await params;
 
-    const media = await dbAll('SELECT url FROM media WHERE animal_id = ?', [id]);
+    const { data: media, error: mediaError } = await supabase
+      .from('media')
+      .select('url')
+      .eq('animal_id', Number(id));
+    if (mediaError) throw mediaError;
     
-    for (const m of media as any[]) {
+    for (const m of media || []) {
       if (m.url.startsWith('/uploads/')) {
         try {
           await unlink(path.join(process.cwd(), 'public', m.url));
@@ -118,7 +167,8 @@ export async function DELETE(
       }
     }
 
-    await dbRun(`DELETE FROM animals WHERE id = ?`, [id]);
+    const { error: deleteError } = await supabase.from('animals').delete().eq('id', Number(id));
+    if (deleteError) throw deleteError;
     return NextResponse.json({ message: 'Animale eliminato.' });
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : 'Unknown error';

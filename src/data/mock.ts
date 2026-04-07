@@ -67,7 +67,7 @@ export const offerings = [
     title: 'Equini',
     description: 'Cavalli e Asini salvati e riabilitati che vivono sereni tra i prati della nostra valle.',
     icon: Star,
-    link: '/cercano-casa?species=Cavallo'
+    link: '/scuderia'
   }
 ];
 
@@ -121,7 +121,7 @@ export const faqs = [
 
 export const footerData = {
   contact: {
-    email: 'info@casadelcanevagabondo.it',
+    email: 'casadelcanevagabondo@libero.it',
     phone: '339-6341390',
     address: 'Fraz. Inglesia, Cascina Maglio 1, 10070 Barbania (TO)'
   },

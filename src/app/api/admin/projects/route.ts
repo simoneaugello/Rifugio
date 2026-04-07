@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { dbAll, dbRun } from '@/lib/db';
 import { checkAdminAuth } from '@/lib/adminAuth';
 import { saveOptimizedImage } from '@/lib/imageUpload';
+import { supabase } from '@/lib/supabaseAdmin';
 
 interface ProjectRow {
   id: number;
@@ -34,11 +34,12 @@ export async function GET(req: NextRequest) {
   if (authError) return authError;
 
   try {
-    const rows = await dbAll<ProjectRow>('SELECT * FROM projects ORDER BY date ASC', []);
+    const { data: rows, error } = await supabase.from('projects').select('*').order('date', { ascending: true });
+    if (error) throw error;
     const today = new Date();
     today.setHours(0, 0, 0, 0);
 
-    const projects = rows
+    const projects = (rows || [])
       .map((r) => ({
         ...r,
         activities: parseActivities(r.activities),
@@ -83,13 +84,24 @@ export async function POST(req: NextRequest) {
       cover_image = await saveOptimizedImage(file);
     }
 
-    const result = await dbRun(
-      `INSERT INTO projects (title, description, date, time, location, activities, booking_info, booking_phone, cover_image, is_past)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      [title, description, date, time, location, JSON.stringify(parseActivities(activitiesRaw)), booking_info, booking_phone, cover_image, is_past]
-    );
-
-    return NextResponse.json({ id: result.lastID }, { status: 201 });
+    const { data: inserted, error: insertError } = await supabase
+      .from('projects')
+      .insert({
+        title,
+        description,
+        date,
+        time,
+        location,
+        activities: JSON.stringify(parseActivities(activitiesRaw)),
+        booking_info,
+        booking_phone,
+        cover_image,
+        is_past,
+      })
+      .select('id')
+      .single();
+    if (insertError) throw insertError;
+    return NextResponse.json({ id: inserted.id }, { status: 201 });
   } catch (err) {
     console.error('POST /api/admin/projects error:', err);
     return NextResponse.json({ error: 'Errore creazione progetto' }, { status: 500 });

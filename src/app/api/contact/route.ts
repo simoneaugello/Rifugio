@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { dbRun } from '@/lib/db';
+import { supabase } from '@/lib/supabaseAdmin';
 
 export async function POST(request: NextRequest) {
   try {
@@ -10,12 +10,20 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Nome, email e messaggio sono obbligatori.' }, { status: 400 });
     }
 
-    const result = await dbRun(
-      `INSERT INTO contact_requests (nome, email, telefono, messaggio, tipo) VALUES (?, ?, ?, ?, ?)`,
-      [nome, email, telefono || '', messaggio, tipo || 'info']
-    );
+    const { data, error } = await supabase
+      .from('contact_requests')
+      .insert({
+        nome,
+        email,
+        telefono: telefono || '',
+        messaggio,
+        tipo: tipo || 'info',
+      })
+      .select('id')
+      .single();
+    if (error) throw error;
 
-    return NextResponse.json({ message: 'Messaggio inviato con successo!', id: result.lastID });
+    return NextResponse.json({ message: 'Messaggio inviato con successo!', id: data.id });
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : 'Unknown error';
     return NextResponse.json({ error: message }, { status: 500 });

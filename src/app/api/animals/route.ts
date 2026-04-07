@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { dbAll } from '@/lib/db';
+import { supabase } from '@/lib/supabaseClient';
 
 interface Animal {
   id: number;
@@ -22,62 +22,57 @@ interface Animal {
 }
 
 interface MediaRow {
+  animal_id: number;
   url: string;
 }
 
 export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
+    const group = searchParams.get('group');
     const species = searchParams.get('species');
     const status = searchParams.get('status');
     const size = searchParams.get('size');
 
-    const where: string[] = [];
-    const params: string[] = [];
+    let query = supabase
+      .from('animals')
+      .select('id,name,species,breed,age,birth_date,sex,sterilized,health_booklet,microchip,health_issues,diet,status,size,cover_image,created_at')
+      .order('created_at', { ascending: false });
 
-    if (species) { 
-      where.push('a.species = ?'); 
-      params.push(species); 
-    }
-    
-    if (status) { 
-      // Handle backwards compatibility for "In stallo" -> "Cani in pensione"
+    if (group === 'animali') query = query.in('species', ['Cane', 'Gatto']);
+    if (group === 'scuderia') query = query.in('species', ['Cavallo', 'Asino']);
+    if (species) query = query.eq('species', species);
+    if (size) query = query.eq('size', size);
+    if (status) {
       if (status.toLowerCase() === 'cani in pensione') {
-        where.push('(LOWER(a.status) = LOWER(?) OR LOWER(a.status) = "in stallo")'); 
-        params.push(status); 
+        query = query.or('status.ilike.cani in pensione,status.ilike.in stallo');
       } else {
-        where.push('LOWER(a.status) = LOWER(?)'); 
-        params.push(status); 
+        query = query.ilike('status', status);
       }
     }
-    
-    if (size) { 
-      where.push('a.size = ?'); 
-      params.push(size); 
-    }
 
-    const whereClause = where.length ? `WHERE ${where.join(' AND ')}` : '';
+    const { data: rows, error } = await query;
+    if (error) throw error;
 
-    const rows = await dbAll<Animal>(`
-      SELECT a.id, a.name, a.species, a.breed, a.age, a.birth_date, a.sex, a.sterilized,
-             a.health_booklet, a.microchip, a.health_issues, a.diet, a.status, a.size, a.cover_image, a.created_at
-      FROM animals a
-      ${whereClause}
-      ORDER BY a.created_at DESC
-    `, params);
+    const animalIds = (rows || []).map((r) => r.id);
+    const { data: mediaRows, error: mediaError } = animalIds.length
+      ? await supabase.from('media').select('animal_id,url').in('animal_id', animalIds).order('sort_order', { ascending: true }).order('id', { ascending: true })
+      : { data: [], error: null };
+    if (mediaError) throw mediaError;
 
-    const animals = await Promise.all(rows.map(async (r) => {
-      const media = await dbAll<MediaRow>(
-        'SELECT url FROM media WHERE animal_id = ? ORDER BY sort_order ASC, id ASC',
-        [r.id]
-      );
-      return {
-        ...r,
-        sterilized: !!r.sterilized,
-        health_booklet: !!r.health_booklet,
-        microchip: !!r.microchip,
-        images: media.map((m) => m.url),
-      };
+    const mediaByAnimal = new Map<number, string[]>();
+    (mediaRows as MediaRow[]).forEach((m) => {
+      const current = mediaByAnimal.get(m.animal_id) || [];
+      current.push(m.url);
+      mediaByAnimal.set(m.animal_id, current);
+    });
+
+    const animals = (rows || []).map((r) => ({
+      ...r,
+      sterilized: !!r.sterilized,
+      health_booklet: !!r.health_booklet,
+      microchip: !!r.microchip,
+      images: mediaByAnimal.get(r.id) || [],
     }));
 
     return NextResponse.json(animals);

@@ -1,7 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { dbAll, dbRun } from '@/lib/db';
 import { checkAdminAuth } from '@/lib/adminAuth';
 import { saveOptimizedImage } from '@/lib/imageUpload';
+import { supabase } from '@/lib/supabaseAdmin';
+
+const ALLOWED_SPECIES = new Set(['Cane', 'Gatto', 'Cavallo', 'Asino']);
 
 interface Animal {
   id: number;
@@ -25,6 +27,7 @@ interface Animal {
 }
 
 interface MediaRow {
+  animal_id: number;
   url: string;
 }
 
@@ -34,19 +37,39 @@ export async function GET(request: NextRequest) {
   if (authError) return authError;
 
   try {
-    const rows = await dbAll<Animal>('SELECT * FROM animals ORDER BY created_at DESC');
-    const animals = await Promise.all(rows.map(async (r) => {
-      const media = await dbAll<MediaRow>(
-        'SELECT url FROM media WHERE animal_id = ? ORDER BY sort_order ASC, id ASC',
-        [r.id]
-      );
-      return {
-        ...r,
-        sterilized: !!r.sterilized,
-        health_booklet: !!r.health_booklet,
-        microchip: !!r.microchip,
-        images: media.map((m) => m.url),
-      };
+    const { searchParams } = new URL(request.url);
+    const group = searchParams.get('group');
+
+    let query = supabase.from('animals').select('*').order('created_at', { ascending: false });
+    if (group === 'animali') query = query.in('species', ['Cane', 'Gatto']);
+    if (group === 'scuderia') query = query.in('species', ['Cavallo', 'Asino']);
+    const { data: rows, error } = await query;
+    if (error) throw error;
+
+    const ids = (rows || []).map((r) => r.id);
+    const { data: mediaRows, error: mediaError } = ids.length
+      ? await supabase
+          .from('media')
+          .select('animal_id,url')
+          .in('animal_id', ids)
+          .order('sort_order', { ascending: true })
+          .order('id', { ascending: true })
+      : { data: [], error: null };
+    if (mediaError) throw mediaError;
+
+    const mediaByAnimal = new Map<number, string[]>();
+    (mediaRows as MediaRow[]).forEach((m) => {
+      const current = mediaByAnimal.get(m.animal_id) || [];
+      current.push(m.url);
+      mediaByAnimal.set(m.animal_id, current);
+    });
+
+    const animals = (rows || []).map((r) => ({
+      ...r,
+      sterilized: !!r.sterilized,
+      health_booklet: !!r.health_booklet,
+      microchip: !!r.microchip,
+      images: mediaByAnimal.get(r.id) || [],
     }));
 
     return NextResponse.json(animals);
@@ -81,6 +104,9 @@ export async function POST(request: NextRequest) {
     if (!name || !species) {
       return NextResponse.json({ error: 'Nome e specie sono obbligatori.' }, { status: 400 });
     }
+    if (!ALLOWED_SPECIES.has(species)) {
+      return NextResponse.json({ error: 'Specie non valida.' }, { status: 400 });
+    }
 
     // Handle file uploads
     const files = formData.getAll('images') as File[];
@@ -95,16 +121,36 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    const result = await dbRun(
-      `INSERT INTO animals (name, species, breed, age, birth_date, sex, sterilized, health_booklet, microchip, health_issues, diet, past_history, status, size, cover_image)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      [name, species, breed, age, birth_date, sex, sterilized, health_booklet, microchip, health_issues, diet, past_history, status, size, cover]
-    );
+    const { data: inserted, error: insertError } = await supabase
+      .from('animals')
+      .insert({
+        name,
+        species,
+        breed,
+        age,
+        birth_date,
+        sex,
+        sterilized: !!sterilized,
+        health_booklet: !!health_booklet,
+        microchip: !!microchip,
+        health_issues,
+        diet,
+        past_history,
+        status,
+        size,
+        cover_image: cover,
+      })
+      .select('id')
+      .single();
+    if (insertError) throw insertError;
 
-    const animalId = result.lastID;
+    const animalId = inserted.id;
     for (let i = 0; i < uploadedUrls.length; i++) {
       const url = uploadedUrls[i];
-      await dbRun(`INSERT INTO media (animal_id, url, sort_order) VALUES (?, ?, ?)`, [animalId, url, i]);
+      const { error: mediaInsertError } = await supabase
+        .from('media')
+        .insert({ animal_id: animalId, url, sort_order: i });
+      if (mediaInsertError) throw mediaInsertError;
     }
 
     return NextResponse.json({ id: animalId, message: 'Animale creato con successo!' });

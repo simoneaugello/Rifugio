@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { dbAll } from '@/lib/db';
+import { supabase } from '@/lib/supabaseClient';
 
 interface EventRow {
   id: number;
@@ -29,11 +29,12 @@ function parseActivities(raw: string | null | undefined): string[] {
 
 export async function GET() {
   try {
-    const rows = await dbAll<EventRow>('SELECT * FROM events ORDER BY date ASC', []);
+    const { data: rows, error } = await supabase.from('events').select('*').order('date', { ascending: true });
+    if (error) throw error;
     const today = new Date();
     today.setHours(0, 0, 0, 0);
 
-    const events = rows
+    const events = (rows || [])
       .map(r => ({
         ...r,
         activities: parseActivities(r.activities),

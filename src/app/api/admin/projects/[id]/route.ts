@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { dbGet, dbRun } from '@/lib/db';
 import { checkAdminAuth } from '@/lib/adminAuth';
 import fs from 'fs';
 import path from 'path';
 import { saveOptimizedImage } from '@/lib/imageUpload';
+import { supabase } from '@/lib/supabaseAdmin';
 
 interface ProjectRow {
   id: number;
@@ -54,11 +54,23 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
       cover_image = await saveOptimizedImage(file);
     }
 
-    const result = await dbRun(
-      `UPDATE projects SET title=?, description=?, date=?, time=?, location=?, activities=?, booking_info=?, booking_phone=?, cover_image=?, is_past=? WHERE id=?`,
-      [title, description, date, time, location, JSON.stringify(parseActivities(activitiesRaw)), booking_info, booking_phone, cover_image, is_past, idNum]
-    );
-    if (result.changes === 0) {
+    const { error: updateError, count } = await supabase
+      .from('projects')
+      .update({
+        title,
+        description,
+        date,
+        time,
+        location,
+        activities: JSON.stringify(parseActivities(activitiesRaw)),
+        booking_info,
+        booking_phone,
+        cover_image,
+        is_past,
+      }, { count: 'exact' })
+      .eq('id', idNum);
+    if (updateError) throw updateError;
+    if (!count) {
       return NextResponse.json({ error: 'Progetto non trovato' }, { status: 404 });
     }
 
@@ -80,14 +92,23 @@ export async function DELETE(req: NextRequest, { params }: { params: Promise<{ i
   }
 
   try {
-    const project = await dbGet<ProjectRow>('SELECT cover_image FROM projects WHERE id=?', [idNum]);
+    const { data: project, error: projectError } = await supabase
+      .from('projects')
+      .select('cover_image')
+      .eq('id', idNum)
+      .maybeSingle();
+    if (projectError) throw projectError;
     if (project?.cover_image && project.cover_image.startsWith('/uploads/')) {
       const filePath = path.join(process.cwd(), 'public', project.cover_image);
       if (fs.existsSync(filePath)) fs.unlinkSync(filePath);
     }
 
-    const result = await dbRun('DELETE FROM projects WHERE id=?', [idNum]);
-    if (result.changes === 0) {
+    const { error: deleteError, count } = await supabase
+      .from('projects')
+      .delete({ count: 'exact' })
+      .eq('id', idNum);
+    if (deleteError) throw deleteError;
+    if (!count) {
       return NextResponse.json({ error: 'Progetto non trovato' }, { status: 404 });
     }
 

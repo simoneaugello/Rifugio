@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { dbAll, dbGet } from '@/lib/db';
+import { supabase } from '@/lib/supabaseClient';
 
 interface Animal {
   id: number;
@@ -30,26 +30,30 @@ export async function GET(
 ) {
   try {
     const { id } = await params;
-    const row = await dbGet<Animal>(`
-      SELECT a.id, a.name, a.species, a.breed, a.age, a.sex, a.sterilized,
-             a.health_booklet, a.microchip, a.health_issues, a.diet, a.status, a.size, a.cover_image, a.created_at
-      FROM animals a
-      WHERE a.id = ?
-    `, [id]);
+    const idNum = Number(id);
+    const { data: row, error } = await supabase
+      .from('animals')
+      .select('id,name,species,breed,age,sex,sterilized,health_booklet,microchip,health_issues,diet,status,size,cover_image,created_at')
+      .eq('id', idNum)
+      .maybeSingle();
+    if (error) throw error;
 
     if (!row) return NextResponse.json({ error: 'Animale non trovato' }, { status: 404 });
 
-    const media = await dbAll<MediaRow>(
-      'SELECT url FROM media WHERE animal_id = ? ORDER BY sort_order ASC, id ASC',
-      [id]
-    );
+    const { data: media, error: mediaError } = await supabase
+      .from('media')
+      .select('url')
+      .eq('animal_id', idNum)
+      .order('sort_order', { ascending: true })
+      .order('id', { ascending: true });
+    if (mediaError) throw mediaError;
 
     return NextResponse.json({
       ...row,
       sterilized: !!row.sterilized,
       health_booklet: !!row.health_booklet,
       microchip: !!row.microchip,
-      images: media.map((m) => m.url),
+      images: (media || []).map((m) => m.url),
     });
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : 'Unknown error';

@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import type { Animal } from '@/lib/api';
+import { fetchAnimals, type Animal } from '@/lib/api';
 
 const calculateAgeLabel = (birthDate?: string | null, fallbackAge?: string): string => {
   if (birthDate) {
@@ -63,16 +63,14 @@ function HorseCard({ animal }: { animal: Animal }) {
 }
 
 export default function ScuderiaPage() {
-  const [horses, setHorses] = useState<Animal[]>([]);
+  const [stableAnimals, setStableAnimals] = useState<Animal[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     async function load() {
       try {
-        const resC = await fetch('/api/animals?species=Cavallo');
-        const resA = await fetch('/api/animals?species=Asino');
-        const [cavalli, asini] = await Promise.all([resC.json(), resA.json()]);
-        setHorses([...cavalli, ...asini]);
+        const data = await fetchAnimals({ group: 'scuderia' });
+        setStableAnimals(data);
       } catch {
         // silently fail
       } finally {
@@ -125,10 +123,7 @@ export default function ScuderiaPage() {
           <div>
             <h2 className="text-3xl lg:text-4xl font-extrabold text-slate-800 mb-6 font-serif leading-tight">Più di una classica scuderia</h2>
             <p className="text-gray-600 text-lg leading-relaxed mb-4">
-              La scuderia del Maglio non è una classica scuderia, bensì un rifugio per cavalli, asini e animali di grossa taglia che arrivano da maltrattamenti e sequestri.
-            </p>
-            <p className="text-gray-600 text-lg leading-relaxed mb-4">
-              Tutti questi animali sono stati recuperati e riabilitati sia fisicamente che psicologicamente. I nostri cavalli sono addestrati a monta inglese e da attacchi a carrozza.
+              La scuderia del Maglio non è una classica scuderia, bensì un rifugio per cavalli, asini e animali di grossa taglia che arrivano da maltrattamenti e sequestri. Il nostro centro nasce da una missione d'amore: ogni cavallo e pony che incontrerete ha una storia di riscatto alle spalle. Dopo essere stati salvati, i nostri equidi hanno seguito un attento percorso di recupero e addestramento, trasformandosi in compagni affidabili e generosi. Oggi sono proprio loro i nostri migliori maestri, pronti ad accompagnare in sicurezza cavalieri di ogni livello, dai primi passi in sella fino alle tecniche più avanzate, dimostrando che con la giusta cura ogni cavallo può rivelare un talento straordinario.
             </p>
           </div>
           <div className="relative rounded-[2.5rem] overflow-hidden aspect-square shadow-xl group">
@@ -144,11 +139,11 @@ export default function ScuderiaPage() {
           <div className="order-1 md:order-2">
             <h2 className="text-3xl lg:text-4xl font-extrabold text-slate-800 mb-6 font-serif leading-tight">In sella con Tommaso</h2>
             <p className="text-gray-600 text-lg leading-relaxed mb-6">
-              Per aiutarci a mantenere la scuderia, che oggi comprende una trentina di maestosi animali, è possibile fare lezioni di equitazione e di attacchi presso il nostro centro.
+            Per aiutarci a mantenere la scuderia, che oggi comprende una trentina di maestosi animali, è possibile fare lezioni di equitazione.
             </p>
             <div className="bg-emerald-50 border border-emerald-100 rounded-3xl p-6 mb-8 shadow-sm">
               <p className="text-emerald-900 leading-relaxed text-lg">
-                <strong>Prenota la tua lezione a cavallo con Tommaso!</strong><br />
+                <strong>Prenota la tua lezione a cavallo!</strong><br />
                 I nostri percorsi in natura sono aperti a <strong>tutte le età e livelli di preparazione</strong>. Che tu sia un principiante o un cavaliere esperto, ti guideremo in un'esperienza indimenticabile, nel pieno rispetto dell'animale.
               </p>
             </div>
@@ -164,7 +159,7 @@ export default function ScuderiaPage() {
             <h2 className="text-3xl lg:text-4xl font-extrabold text-slate-800 mb-6 font-serif leading-tight">Adozioni a Distanza</h2>
             <div className="bg-amber-50 border border-amber-100 rounded-3xl p-8 mb-6">
               <p className="text-gray-700 text-lg leading-relaxed mb-4 font-medium">
-                È possibile adottare a distanza un cavallo, un pony o un asinello con un piccolo aiuto.
+                È possibile adottare a distanza un cavallo o un asinello con un piccolo aiuto.
               </p>
               <p className="text-gray-700 text-lg leading-relaxed">
                 Questo vi darà la possibilità di venire presso il nostro centro e occuparvi del vostro animale adottato spazzolandolo, accudendolo, portandolo a passeggio.
@@ -203,16 +198,16 @@ export default function ScuderiaPage() {
               ))}
             </div>
           )}
-          {!loading && horses.length === 0 && (
+          {!loading && stableAnimals.length === 0 && (
             <div className="text-center py-24 bg-gray-50 rounded-3xl border border-gray-100">
               <div className="w-20 h-20 bg-white rounded-full flex items-center justify-center mx-auto mb-4 text-gray-300 font-serif text-4xl italic shadow-sm">E</div>
               <p className="text-2xl font-bold text-slate-800 mb-2">Non ci sono equini online</p>
               <p className="text-gray-500">Passa di nuovo presto o contattaci per maggiori dettagli.</p>
             </div>
           )}
-          {!loading && horses.length > 0 && (
+          {!loading && stableAnimals.length > 0 && (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-              {horses.map(h => <HorseCard key={h.id} animal={h} />)}
+              {stableAnimals.map(h => <HorseCard key={h.id} animal={h} />)}
             </div>
           )}
         </section>

@@ -1,19 +1,34 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { dbAll, dbRun } from '@/lib/db';
 import { checkAdminAuth } from '@/lib/adminAuth';
 import { saveOptimizedImage } from '@/lib/imageUpload';
+import { supabase } from '@/lib/supabaseAdmin';
 
 export async function GET(request: NextRequest) {
   const authError = checkAdminAuth(request);
   if (authError) return authError;
 
   try {
-    const products = await dbAll('SELECT * FROM products ORDER BY created_at DESC');
-    for (const p of products as any[]) {
-      const media = await dbAll('SELECT url FROM product_media WHERE product_id = ? ORDER BY sort_order ASC, id ASC', [p.id]);
-      p.images = media.map((m: any) => m.url);
-    }
-    return NextResponse.json(products);
+    const { data: products, error } = await supabase.from('products').select('*').order('created_at', { ascending: false });
+    if (error) throw error;
+    const ids = (products || []).map((p) => p.id);
+    const { data: mediaRows, error: mediaError } = ids.length
+      ? await supabase
+          .from('product_media')
+          .select('product_id,url')
+          .in('product_id', ids)
+          .order('sort_order', { ascending: true })
+          .order('id', { ascending: true })
+      : { data: [], error: null };
+    if (mediaError) throw mediaError;
+
+    const mediaByProduct = new Map<number, string[]>();
+    (mediaRows || []).forEach((m: { product_id: number; url: string }) => {
+      const current = mediaByProduct.get(m.product_id) || [];
+      current.push(m.url);
+      mediaByProduct.set(m.product_id, current);
+    });
+    const enriched = (products || []).map((p) => ({ ...p, images: mediaByProduct.get(p.id) || [] }));
+    return NextResponse.json(enriched);
   } catch (err: unknown) {
     const message = err instanceof Error ? err.message : 'Unknown error';
     return NextResponse.json({ error: message }, { status: 500 });
@@ -35,24 +50,33 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Il nome è obbligatorio.' }, { status: 400 });
     }
 
-    const result = await dbRun(
-      'INSERT INTO products (name, price, description) VALUES (?, ?, ?)',
-      [name, price, description]
-    );
-    const productId = result.lastID;
+    const { data: inserted, error: insertError } = await supabase
+      .from('products')
+      .insert({ name, price, description })
+      .select('id')
+      .single();
+    if (insertError) throw insertError;
+    const productId = inserted.id;
 
     const savedImages: string[] = [];
     for (const image of images) {
       if (image && image.size > 0) {
         const imageUrl = await saveOptimizedImage(image);
         savedImages.push(imageUrl);
-        await dbRun('INSERT INTO product_media (product_id, url, sort_order) VALUES (?, ?, ?)', [productId, imageUrl, savedImages.length - 1]);
+        const { error: mediaInsertError } = await supabase
+          .from('product_media')
+          .insert({ product_id: productId, url: imageUrl, sort_order: savedImages.length - 1 });
+        if (mediaInsertError) throw mediaInsertError;
       }
     }
 
     // Set first image as cover_image for backward compatibility/preview
     if (savedImages.length > 0) {
-      await dbRun('UPDATE products SET image_url = ? WHERE id = ?', [savedImages[0], productId]);
+      const { error: updateCoverError } = await supabase
+        .from('products')
+        .update({ image_url: savedImages[0] })
+        .eq('id', productId);
+      if (updateCoverError) throw updateCoverError;
     }
 
     return NextResponse.json({ id: productId, message: 'Prodotto creato con successo!' });
