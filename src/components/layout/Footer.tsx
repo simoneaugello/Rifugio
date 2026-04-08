@@ -8,7 +8,7 @@ import Link from 'next/link';
 
 export default function Footer() {
   return (
-    <footer className="bg-slate-typography text-white">
+    <footer className="bg-slate-800 border-t border-slate-900 text-white">
       {/* Top Tier: Partners / Support */}
       <div className="border-b border-white/10 py-12">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -109,7 +109,7 @@ export default function Footer() {
                 <Link key={link.name} href={link.href} className="hover:text-primary transition-colors">{link.name}</Link>
               ))}
               <span className="w-px h-4 bg-white/20" />
-              <Link href="/admin" className="text-gray-500 hover:text-primary transition-colors text-xs">
+              <Link href="/admin" className="text-white/40 hover:text-primary transition-colors text-xs">
                 Area Riservata
               </Link>
             </div>
