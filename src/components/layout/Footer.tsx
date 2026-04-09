@@ -14,16 +14,20 @@ export default function Footer() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <p className="text-center text-sm font-bold opacity-50 uppercase tracking-widest mb-8">Hanno fiducia in noi</p>
           <div className="flex flex-wrap items-center justify-center gap-12 opacity-100">
-            <img
-              src="/img/global/mondo_bestia.png"
-              alt="Mondo Bestia"
-              className="h-35 w-auto object-contain"
-            />
-            <img
-              src="/img/global/lagraria.png"
-              alt="Lagraria"
-              className="h-35 w-auto object-contain"
-            />
+            <a href="https://www.mondobestia.it/" target="_blank" rel="noopener noreferrer" aria-label="Apri sito Mondo Bestia">
+              <img
+                src="/img/global/mondo_bestia.png"
+                alt="Mondo Bestia"
+                className="h-35 w-auto object-contain"
+              />
+            </a>
+            <a href="https://lagraria-to.it/" target="_blank" rel="noopener noreferrer" aria-label="Apri sito L'Agraria">
+              <img
+                src="/img/global/lagraria.png"
+                alt="Lagraria"
+                className="h-35 w-auto object-contain"
+              />
+            </a>
           </div>
         </div>
       </div>
