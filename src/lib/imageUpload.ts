@@ -7,17 +7,33 @@ import { supabase } from '@/lib/supabaseAdmin';
 
 const UPLOADS_DIR = path.join(process.cwd(), 'public', 'uploads');
 
-const BUCKET = process.env.SUPABASE_STORAGE_BUCKET;
+/**
+ * Bucket name must be read at runtime with dynamic keys so Next.js does not
+ * inline `undefined` from the build machine when SUPABASE_STORAGE_BUCKET was
+ * missing during `next build` (common on Vercel if the var was added later).
+ */
+function getStorageBucket(): string | undefined {
+  const raw =
+    process.env['SUPABASE_STORAGE_BUCKET'] ??
+    process.env['NEXT_PUBLIC_SUPABASE_STORAGE_BUCKET'];
+  const trimmed = typeof raw === 'string' ? raw.trim() : '';
+  return trimmed || undefined;
+}
+
+function isVercelRuntime(): boolean {
+  return process.env['VERCEL'] === '1';
+}
 
 function supabaseUrlBase(): string {
   return (process.env.NEXT_PUBLIC_SUPABASE_URL ?? '').replace(/\/$/, '');
 }
 
 function storageObjectPathFromPublicUrl(url: string): string | null {
-  if (!BUCKET) return null;
+  const bucket = getStorageBucket();
+  if (!bucket) return null;
   const base = supabaseUrlBase();
   if (!base || !url.startsWith('http')) return null;
-  const marker = `/object/public/${BUCKET}/`;
+  const marker = `/object/public/${bucket}/`;
   const i = url.indexOf(marker);
   if (i === -1) return null;
   return decodeURIComponent(url.slice(i + marker.length));
@@ -34,9 +50,10 @@ export async function deleteUploadedFile(url: string): Promise<void> {
     return;
   }
 
+  const bucket = getStorageBucket();
   const objectPath = storageObjectPathFromPublicUrl(url);
-  if (objectPath && BUCKET) {
-    const { error } = await supabase.storage.from(BUCKET).remove([objectPath]);
+  if (objectPath && bucket) {
+    const { error } = await supabase.storage.from(bucket).remove([objectPath]);
     if (error) console.error('Supabase storage remove:', error.message);
   }
 }
@@ -53,21 +70,23 @@ export async function saveOptimizedImage(file: File): Promise<string> {
 
   const unique = `${Date.now()}-${randomUUID()}.webp`;
 
-  if (process.env.VERCEL === '1' && !BUCKET) {
+  const bucket = getStorageBucket();
+
+  if (isVercelRuntime() && !bucket) {
     throw new Error(
-      'Upload non disponibile: su Vercel serve SUPABASE_STORAGE_BUCKET e un bucket Storage pubblico su Supabase.'
+      'Upload non disponibile: imposta SUPABASE_STORAGE_BUCKET (o NEXT_PUBLIC_SUPABASE_STORAGE_BUCKET) su Vercel e rideploy.'
     );
   }
 
-  if (BUCKET) {
+  if (bucket) {
     const objectPath = `uploads/${unique}`;
-    const { error: uploadError } = await supabase.storage.from(BUCKET).upload(objectPath, optimizedBuffer, {
+    const { error: uploadError } = await supabase.storage.from(bucket).upload(objectPath, optimizedBuffer, {
       contentType: 'image/webp',
       upsert: false,
     });
     if (uploadError) throw uploadError;
 
-    const { data } = supabase.storage.from(BUCKET).getPublicUrl(objectPath);
+    const { data } = supabase.storage.from(bucket).getPublicUrl(objectPath);
     return data.publicUrl;
   }
 
