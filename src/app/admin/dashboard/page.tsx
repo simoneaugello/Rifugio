@@ -15,6 +15,7 @@ import {
 import { useRouter } from 'next/navigation';
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
+import { publicMediaUrl } from '@/lib/mediaUrl';
 
 type Tab = 'animali' | 'scuderia' | 'prodotti' | 'eventi' | 'progetti' | 'contatti';
 type FormTab = Exclude<Tab, 'contatti'>;
@@ -515,7 +516,7 @@ export default function AdminDashboard() {
                     <tr key={a.id} className="hover:bg-soft-gray/30 transition-colors">
                       <td className="px-8 py-6">
                         <div className="flex items-center gap-4">
-                          <img src={a.cover_image || '/img/placeholder-pet.jpg'} className="w-12 h-12 rounded-xl object-cover" />
+                          <img src={publicMediaUrl(a.cover_image) || '/img/placeholder-pet.jpg'} className="w-12 h-12 rounded-xl object-cover" />
                           <span className="font-bold text-slate-typography">{a.name}</span>
                         </div>
                       </td>
@@ -551,7 +552,7 @@ export default function AdminDashboard() {
                     <tr key={p.id} className="hover:bg-soft-gray/30 transition-colors">
                       <td className="px-8 py-6">
                         <div className="flex items-center gap-4">
-                          <img src={p.image_url || '/img/placeholder-shop.jpg'} className="w-12 h-12 rounded-xl object-cover" />
+                          <img src={publicMediaUrl(p.image_url) || '/img/placeholder-shop.jpg'} className="w-12 h-12 rounded-xl object-cover" />
                           <span className="font-bold text-slate-typography">{p.name}</span>
                         </div>
                       </td>

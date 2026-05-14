@@ -5,6 +5,7 @@ import { fetchAnimals, type Animal } from '@/lib/api';
 import { Search, Dog, Cat, Star, X, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { cn } from '@/lib/utils';
+import { publicMediaUrl } from '@/lib/mediaUrl';
 
 const calculateAgeLabel = (birthDate?: string | null, fallbackAge?: string): string => {
   if (birthDate) {
@@ -43,9 +44,7 @@ function AnimalCard({ animal }: { animal: Animal }) {
     new Set(
       images
         .filter(Boolean)
-        .map((img) =>
-          img.startsWith('/img') || img.startsWith('/uploads') ? img : `http://localhost:3001/${img}`
-        )
+        .map((img) => publicMediaUrl(img) ?? img)
     )
   );
 

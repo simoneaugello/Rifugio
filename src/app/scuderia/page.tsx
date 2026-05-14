@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { fetchAnimals, type Animal } from '@/lib/api';
+import { publicMediaUrl } from '@/lib/mediaUrl';
 
 const calculateAgeLabel = (birthDate?: string | null, fallbackAge?: string): string => {
   if (birthDate) {
@@ -29,9 +30,7 @@ const calculateAgeLabel = (birthDate?: string | null, fallbackAge?: string): str
 };
 
 function HorseCard({ animal }: { animal: Animal }) {
-  const imgSrc = animal.cover_image
-    ? (animal.cover_image.startsWith('/img') || animal.cover_image.startsWith('/uploads') ? animal.cover_image : `http://localhost:3001/${animal.cover_image}`)
-    : null;
+  const imgSrc = publicMediaUrl(animal.cover_image);
 
   return (
     <div className="group bg-white rounded-3xl overflow-hidden border border-stone-200 shadow-sm hover:shadow-md active:scale-[0.98] transition-all duration-300">

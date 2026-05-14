@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { Briefcase, MapPin, ArrowRight, CalendarDays } from 'lucide-react';
 import { format } from 'date-fns';
 import { it } from 'date-fns/locale';
+import { publicMediaUrl } from '@/lib/mediaUrl';
 
 export default function NextProjectSection() {
   const [nextProject, setNextProject] = useState<Project | null>(null);
@@ -49,7 +50,7 @@ export default function NextProjectSection() {
         <div className="relative group bg-white rounded-[3rem] overflow-hidden border border-stone-200 shadow-xl max-w-5xl mx-auto flex flex-col lg:flex-row">
           <div className="lg:w-1/2 relative h-80 lg:h-auto overflow-hidden">
             <img
-              src={nextProject.cover_image || '/img/placeholder-event.jpg'}
+              src={publicMediaUrl(nextProject.cover_image) || '/img/placeholder-event.jpg'}
               alt={nextProject.title}
               className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
             />

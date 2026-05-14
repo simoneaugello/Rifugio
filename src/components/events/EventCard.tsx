@@ -1,6 +1,7 @@
 import React from 'react';
 import { CalendarDays, Clock, MapPin, Phone } from 'lucide-react';
 import type { Event } from '@/lib/api';
+import { publicMediaUrl } from '@/lib/mediaUrl';
 
 function formatDate(dateStr: string): string {
   const d = new Date(dateStr);
@@ -8,9 +9,7 @@ function formatDate(dateStr: string): string {
 }
 
 export default function EventCard({ event, past = false, onClick }: { event: Event; past?: boolean; onClick?: () => void }) {
-  const imgSrc = event.cover_image
-    ? (event.cover_image.startsWith('/') ? event.cover_image : `/${event.cover_image}`)
-    : null;
+  const imgSrc = publicMediaUrl(event.cover_image);
 
   /* ─── PAST: compact horizontal row ─── */
   if (past) {

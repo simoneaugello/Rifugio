@@ -1,8 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { checkAdminAuth } from '@/lib/adminAuth';
-import { unlink } from 'fs/promises';
-import path from 'path';
-import { saveOptimizedImage } from '@/lib/imageUpload';
+import { deleteUploadedFile, saveOptimizedImage } from '@/lib/imageUpload';
 import { supabase } from '@/lib/supabaseAdmin';
 
 const ALLOWED_SPECIES = new Set(['Cane', 'Gatto', 'Cavallo', 'Asino']);
@@ -81,13 +79,7 @@ export async function PUT(
     if (updateError) throw updateError;
 
     for (const url of removedImages) {
-      if (url.startsWith('/uploads/')) {
-        try {
-          await unlink(path.join(process.cwd(), 'public', url));
-        } catch (e) {
-          console.error('Error deleting image file:', e);
-        }
-      }
+      await deleteUploadedFile(url);
       const { error: deleteMediaError } = await supabase
         .from('media')
         .delete()
@@ -158,13 +150,7 @@ export async function DELETE(
     if (mediaError) throw mediaError;
     
     for (const m of media || []) {
-      if (m.url.startsWith('/uploads/')) {
-        try {
-          await unlink(path.join(process.cwd(), 'public', m.url));
-        } catch (e) {
-          console.error('Error deleting image file:', e);
-        }
-      }
+      await deleteUploadedFile(m.url);
     }
 
     const { error: deleteError } = await supabase.from('animals').delete().eq('id', Number(id));

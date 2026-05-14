@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { CalendarDays, MapPin, ArrowRight, Clock } from 'lucide-react';
 import { format } from 'date-fns';
 import { it } from 'date-fns/locale';
+import { publicMediaUrl } from '@/lib/mediaUrl';
 
 export default function NextEventSection() {
   const [nextEvent, setNextEvent] = useState<Event | null>(null);
@@ -53,7 +54,7 @@ export default function NextEventSection() {
         <div className="relative group bg-soft-gray rounded-[3rem] overflow-hidden border border-stone-200 shadow-xl max-w-5xl mx-auto flex flex-col lg:flex-row">
           <div className="lg:w-1/2 relative h-80 lg:h-auto overflow-hidden">
             <img
-              src={nextEvent.cover_image || '/img/placeholder-event.jpg'}
+              src={publicMediaUrl(nextEvent.cover_image) || '/img/placeholder-event.jpg'}
               alt={nextEvent.title}
               className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
             />

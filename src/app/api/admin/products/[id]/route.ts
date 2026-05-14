@@ -1,8 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { checkAdminAuth } from '@/lib/adminAuth';
-import { unlink } from 'fs/promises';
-import path from 'path';
-import { saveOptimizedImage } from '@/lib/imageUpload';
+import { deleteUploadedFile, saveOptimizedImage } from '@/lib/imageUpload';
 import { supabase } from '@/lib/supabaseAdmin';
 
 export async function PUT(
@@ -39,13 +37,7 @@ export async function PUT(
 
     // 2. Remove specified images
     for (const url of removedImages) {
-      if (url.startsWith('/uploads/')) {
-        try {
-          await unlink(path.join(process.cwd(), 'public', url));
-        } catch (e) {
-          console.error('Error deleting image file:', e);
-        }
-      }
+      await deleteUploadedFile(url);
       const { error: removeError } = await supabase
         .from('product_media')
         .delete()
@@ -120,14 +112,7 @@ export async function DELETE(
     if (mediaError) throw mediaError;
     
     for (const m of media || []) {
-      if (m.url.startsWith('/uploads/')) {
-        try {
-          const fullPath = path.join(process.cwd(), 'public', m.url);
-          await unlink(fullPath);
-        } catch (e) {
-          console.error('Error deleting image file:', e);
-        }
-      }
+      await deleteUploadedFile(m.url);
     }
 
     const { error: deleteError } = await supabase.from('products').delete().eq('id', id);

@@ -5,10 +5,12 @@ import { fetchProducts, type Product } from '@/lib/api';
 import { ShoppingBag, ChevronLeft, ChevronRight, Euro } from 'lucide-react';
 import Link from 'next/link';
 import { cn } from '@/lib/utils';
+import { publicMediaUrl } from '@/lib/mediaUrl';
 
 function ProductCard({ product }: { product: Product }) {
   const [currentImg, setCurrentImg] = useState(0);
-  const images = product.image_url ? [product.image_url, ...(product.images || [])] : (product.images?.length > 0 ? product.images : ['/img/placeholder-shop.jpg']);
+  const images = (product.image_url ? [product.image_url, ...(product.images || [])] : (product.images?.length ? product.images : ['/img/placeholder-shop.jpg']))
+    .map((u) => publicMediaUrl(u) ?? u);
 
   const next = (e: React.MouseEvent) => {
     e.preventDefault();

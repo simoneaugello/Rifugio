@@ -1,6 +1,7 @@
 import React from 'react';
 import { CalendarDays, Clock, MapPin, Phone } from 'lucide-react';
 import type { Project } from '@/lib/api';
+import { publicMediaUrl } from '@/lib/mediaUrl';
 
 function formatDate(dateStr: string): string {
   const d = new Date(dateStr);
@@ -16,9 +17,7 @@ export default function ProjectCard({
   past?: boolean;
   onClick?: () => void;
 }) {
-  const imgSrc = project.cover_image
-    ? (project.cover_image.startsWith('/') ? project.cover_image : `/${project.cover_image}`)
-    : null;
+  const imgSrc = publicMediaUrl(project.cover_image);
 
   if (past) {
     return (

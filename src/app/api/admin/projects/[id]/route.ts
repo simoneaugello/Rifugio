@@ -1,14 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { checkAdminAuth } from '@/lib/adminAuth';
-import fs from 'fs';
-import path from 'path';
-import { saveOptimizedImage } from '@/lib/imageUpload';
+import { deleteUploadedFile, saveOptimizedImage } from '@/lib/imageUpload';
 import { supabase } from '@/lib/supabaseAdmin';
-
-interface ProjectRow {
-  id: number;
-  cover_image: string | null;
-}
 
 function parseActivities(raw: string | null | undefined): string[] {
   if (!raw) return [];
@@ -51,6 +44,7 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
     let cover_image: string | null = existing_cover;
     const file = formData.get('cover_image') as File | null;
     if (file && file.size > 0) {
+      if (existing_cover) await deleteUploadedFile(existing_cover);
       cover_image = await saveOptimizedImage(file);
     }
 
@@ -98,10 +92,7 @@ export async function DELETE(req: NextRequest, { params }: { params: Promise<{ i
       .eq('id', idNum)
       .maybeSingle();
     if (projectError) throw projectError;
-    if (project?.cover_image && project.cover_image.startsWith('/uploads/')) {
-      const filePath = path.join(process.cwd(), 'public', project.cover_image);
-      if (fs.existsSync(filePath)) fs.unlinkSync(filePath);
-    }
+    if (project?.cover_image) await deleteUploadedFile(project.cover_image);
 
     const { error: deleteError, count } = await supabase
       .from('projects')
