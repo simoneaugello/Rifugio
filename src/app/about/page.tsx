@@ -80,7 +80,7 @@ export default function AboutPage() {
               <img src="/img/about/d4s_82001.jpg" alt="Rifugio photo 1" className="w-full h-full object-cover hover:scale-110 transition-transform duration-700" />
             </div>
             <div className="aspect-square rounded-3xl overflow-hidden mt-8">
-              <img src="/img/about/dsc6862.jpg" alt="Rifugio photo 2" className="w-full h-full object-cover hover:scale-110 transition-transform duration-700" />
+              <img src="/img/about/Foto_chi_siamo.jpeg" alt="Rifugio photo 2" className="w-full h-full object-cover hover:scale-110 transition-transform duration-700" />
             </div>
             <div className="aspect-square rounded-3xl overflow-hidden">
               <img src="/img/about/photo-2024-06-16-17-00-27.jpg" alt="Rifugio photo 3" className="w-full h-full object-cover hover:scale-110 transition-transform duration-700" />

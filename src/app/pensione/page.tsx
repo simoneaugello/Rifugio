@@ -24,9 +24,9 @@ export default function PensionePage() {
       {/* Hero */}
       <section className="relative h-96 overflow-hidden bg-slate-400 flex items-center justify-center">
         <img
-          src="/img/pensione/panoramica5524-2.jpg"
+          src="/img/pensione/WhatsApp%20Image%202026-05-04%20at%2011.16.07.jpeg"
           alt="Pensione del Vagabondo"
-          className="absolute inset-0 w-full h-full object-cover opacity-90"
+          className="absolute inset-0 w-full h-full object-cover object-[center_70%] opacity-90"
         />
         <div className="absolute inset-0 bg-black/25 flex flex-col items-center justify-center text-white text-center px-4">
           <p className="text-3xl mb-2 font-bold text-primary tracking-widest">SOGGIORNO 5 STELLE</p>
@@ -51,10 +51,10 @@ export default function PensionePage() {
             
             <div className="grid grid-cols-2 gap-4 mb-8">
                <div className="rounded-2xl overflow-hidden aspect-video shadow-sm">
-                <img src="/img/pensione/giusycani16624-1.jpg" alt="Cane in pensione" className="w-full h-full object-cover hover:scale-105 transition-transform duration-500" />
+                <img src="/img/pensione/WhatsApp%20Image%202026-05-04%20at%2011.24.42.jpeg" alt="Cane in pensione" className="w-full h-full object-cover hover:scale-105 transition-transform duration-500" />
               </div>
               <div className="rounded-2xl overflow-hidden aspect-video shadow-sm">
-                <img src="/img/pensione/recinticonprato-1.jpg" alt="Area verde pensione" className="w-full h-full object-cover hover:scale-105 transition-transform duration-500" />
+                <img src="/img/pensione/WhatsApp%20Image%202026-05-04%20at%2011.24.51.jpeg" alt="Area verde pensione" className="w-full h-full object-cover object-[center_70%] hover:scale-105 transition-transform duration-500" />
               </div>
             </div>
 
@@ -111,7 +111,7 @@ export default function PensionePage() {
               <img src="/img/pensione/vagabondopark16624-2-1.jpg" alt="Vagabondo Park" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
             </div>
             <div className="rounded-3xl overflow-hidden shadow-sm relative group col-span-2">
-              <img src="/img/pensione/internobox-1.jpg" alt="Interno box" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
+              <img src="/img/pensione/WhatsApp%20Image%202026-05-04%20at%2011.27.36.jpeg" alt="Interno box" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
             </div>
             <div className="rounded-3xl overflow-hidden shadow-sm relative group">
               <img src="/img/pensione/sentiero16624-1.jpg" alt="Sentiero" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />

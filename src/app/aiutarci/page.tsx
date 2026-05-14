@@ -18,9 +18,9 @@ export default function AiutarciPage() {
       <section className="relative bg-slate-800 text-white min-h-[400px] flex items-center justify-center w-full px-4 overflow-hidden border-b border-gray-100 py-24">
         <div className="absolute inset-0 z-0">
           <img
-            src="/img/aiutarci/photo-2024-06-16-17-00-29-1-1.jpg"
+            src="/img/aiutarci/WhatsApp%20Image%202026-05-04%20at%2011.21.06.jpeg"
             alt="Sostienici"
-            className="w-full h-full object-cover opacity-50 mix-blend-overlay"
+            className="w-full h-full object-cover opacity-40 mix-blend-overlay"
           />
         </div>
         <div className="absolute inset-0 bg-gradient-to-t from-slate-900/90 via-slate-900/40 to-transparent z-10" />
