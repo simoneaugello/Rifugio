@@ -63,14 +63,11 @@ export interface Project {
   id: number;
   title: string;
   description: string;
-  date: string;
-  time: string;
   location: string;
   activities: string[];
   booking_info: string;
   booking_phone: string;
   cover_image: string | null;
-  is_past: boolean;
   created_at: string;
 }
 

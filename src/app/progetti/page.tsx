@@ -2,8 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { fetchProjects, type Project } from '@/lib/api';
-import { CalendarDays, MessageCircle } from 'lucide-react';
-import Link from 'next/link';
+import { Briefcase, MessageCircle } from 'lucide-react';
 import ProjectCard from '@/components/projects/ProjectCard';
 
 export default function ProgettiPage() {
@@ -23,9 +22,6 @@ export default function ProgettiPage() {
     }
     load();
   }, []);
-
-  const activeProjects = projects.filter((p) => !p.is_past).sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
-  const pastProjects = projects.filter((p) => p.is_past).sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
 
   return (
     <main className="min-h-screen bg-soft-gray">
@@ -48,14 +44,16 @@ export default function ProgettiPage() {
         </div>
       </section>
 
-      <div className="max-w-7xl mx-auto px-4 py-12 space-y-20 -mt-2">
+      <div className="max-w-7xl mx-auto px-4 py-12 -mt-2">
         <section>
           <div className="flex items-center gap-4 mb-10">
-            <h2 className="text-2xl font-bold text-slate-typography font-serif">Progetti Attivi</h2>
+            <h2 className="text-2xl font-bold text-slate-typography font-serif">I nostri progetti</h2>
             <div className="h-px bg-stone-200 flex-grow" />
-            <span className="text-primary font-black text-xs uppercase tracking-tighter bg-white px-4 py-2 rounded-full border border-stone-100 shadow-sm">
-              {activeProjects.length} Attivi
-            </span>
+            {!loading && projects.length > 0 && (
+              <span className="text-primary font-black text-xs uppercase tracking-tighter bg-white px-4 py-2 rounded-full border border-stone-100 shadow-sm">
+                {projects.length} {projects.length === 1 ? 'progetto' : 'progetti'}
+              </span>
+            )}
           </div>
 
           {loading ? (
@@ -64,38 +62,24 @@ export default function ProgettiPage() {
                 <div key={i} className="bg-white rounded-3xl h-40 animate-pulse border border-stone-100" />
               ))}
             </div>
-          ) : activeProjects.length > 0 ? (
+          ) : projects.length > 0 ? (
             <div className="space-y-6">
-              {activeProjects.map((p) => (
+              {projects.map((p) => (
                 <ProjectCard key={p.id} project={p} />
               ))}
             </div>
           ) : (
             <div className="bg-white rounded-[2rem] p-10 text-center border border-stone-100 shadow-sm">
               <div className="w-20 h-20 bg-soft-gray rounded-full flex items-center justify-center mx-auto mb-6 text-stone-300">
-                <CalendarDays size={32} />
+                <Briefcase size={32} />
               </div>
-              <h3 className="text-2xl font-bold text-slate-typography mb-2 font-serif">Nessun progetto attivo</h3>
+              <h3 className="text-2xl font-bold text-slate-typography mb-2 font-serif">Nessun progetto al momento</h3>
               <p className="text-slate-typography/60 max-w-md mx-auto">
-                Stiamo preparando le prossime iniziative. Torna presto per scoprire i nuovi progetti.
+                Stiamo preparando nuove iniziative. Se rappresenti un&apos;associazione o un ente, contattaci per proporre un progetto insieme.
               </p>
             </div>
           )}
         </section>
-
-        {pastProjects.length > 0 && (
-          <section>
-            <div className="flex items-center gap-4 mb-10">
-              <h2 className="text-2xl font-bold text-slate-typography font-serif opacity-50">Progetti Conclusi</h2>
-              <div className="h-px bg-stone-200 flex-grow opacity-50" />
-            </div>
-            <div className="space-y-3">
-              {pastProjects.map((p) => (
-                <ProjectCard key={p.id} project={p} past />
-              ))}
-            </div>
-          </section>
-        )}
       </div>
 
       <section className="bg-white py-24 border-t border-stone-100">
@@ -105,7 +89,7 @@ export default function ProgettiPage() {
           </div>
           <h2 className="text-4xl font-bold text-slate-typography mb-6 font-serif">Vuoi proporre un progetto con noi?</h2>
           <p className="text-lg text-slate-typography/60 mb-10 leading-relaxed">
-            Se rappresenti una scuola, un ente o un’azienda e vuoi costruire un progetto sociale con noi, contattaci.
+            Se rappresenti una scuola, un ente o un&apos;azienda e vuoi costruire un progetto sociale con noi, contattaci.
           </p>
           <div className="flex flex-col sm:flex-row justify-center gap-3">
             <a

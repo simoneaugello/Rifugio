@@ -3,6 +3,8 @@ import { checkAdminAuth } from '@/lib/adminAuth';
 import { deleteUploadedFile, saveOptimizedImage } from '@/lib/imageUpload';
 import { supabase } from '@/lib/supabaseAdmin';
 
+const PROJECT_DATE_PLACEHOLDER = '2000-01-01';
+
 function parseActivities(raw: string | null | undefined): string[] {
   if (!raw) return [];
   try {
@@ -28,17 +30,14 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
     const formData = await req.formData();
     const title = (formData.get('title') as string) || '';
     const description = (formData.get('description') as string) || null;
-    const date = (formData.get('date') as string) || '';
-    const time = (formData.get('time') as string) || null;
     const location = (formData.get('location') as string) || null;
     const activitiesRaw = (formData.get('activities') as string) || '';
     const booking_info = (formData.get('booking_info') as string) || null;
     const booking_phone = (formData.get('booking_phone') as string) || null;
-    const is_past = formData.get('is_past') === 'true' ? 1 : 0;
     const existing_cover = formData.get('existing_cover') as string | null;
 
-    if (!title || !date) {
-      return NextResponse.json({ error: 'Titolo e data obbligatori' }, { status: 400 });
+    if (!title) {
+      return NextResponse.json({ error: 'Titolo obbligatorio' }, { status: 400 });
     }
 
     let cover_image: string | null = existing_cover;
@@ -53,14 +52,14 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
       .update({
         title,
         description,
-        date,
-        time,
+        date: PROJECT_DATE_PLACEHOLDER,
+        time: null,
         location,
         activities: JSON.stringify(parseActivities(activitiesRaw)),
         booking_info,
         booking_phone,
         cover_image,
-        is_past,
+        is_past: 0,
       }, { count: 'exact' })
       .eq('id', idNum);
     if (updateError) throw updateError;

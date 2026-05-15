@@ -69,13 +69,10 @@ export default function AdminDashboard() {
   const [projectForm, setProjectForm] = useState({
     title: '',
     description: '',
-    date: '',
-    time: '',
     location: '',
     activities: '',
     booking_info: '',
     booking_phone: '',
-    is_past: false,
   });
   const [animalNewImages, setAnimalNewImages] = useState<File[]>([]);
   const [animalExistingImages, setAnimalExistingImages] = useState<string[]>([]);
@@ -146,13 +143,10 @@ export default function AdminDashboard() {
     setProjectForm({
       title: '',
       description: '',
-      date: '',
-      time: '',
       location: '',
       activities: '',
       booking_info: '',
       booking_phone: '',
-      is_past: false,
     });
     setAnimalNewImages([]);
     setAnimalExistingImages([]);
@@ -298,13 +292,10 @@ export default function AdminDashboard() {
       setProjectForm({
         title: p.title || '',
         description: p.description || '',
-        date: p.date ? p.date.slice(0, 10) : '',
-        time: p.time || '',
         location: p.location || '',
         activities: (p.activities || []).join(', '),
         booking_info: p.booking_info || '',
         booking_phone: p.booking_phone || '',
-        is_past: !!p.is_past,
       });
       setProjectExistingCover(p.cover_image || '');
       setProjectRemoveCover(false);
@@ -374,13 +365,10 @@ export default function AdminDashboard() {
         const fd = new FormData();
         fd.append('title', projectForm.title);
         fd.append('description', projectForm.description);
-        fd.append('date', projectForm.date);
-        fd.append('time', projectForm.time);
         fd.append('location', projectForm.location);
         fd.append('activities', projectForm.activities);
         fd.append('booking_info', projectForm.booking_info);
         fd.append('booking_phone', projectForm.booking_phone);
-        fd.append('is_past', String(projectForm.is_past));
         if (projectNewCover) fd.append('cover_image', projectNewCover);
         if (formMode === 'create') await adminCreateProject(fd);
         else if (editingId) {
@@ -496,7 +484,6 @@ export default function AdminDashboard() {
                     {activeTab === 'progetti' && (
                       <>
                         <th className="px-8 py-5 text-xs font-black uppercase text-slate-typography/40 tracking-widest">Progetto</th>
-                        <th className="px-8 py-5 text-xs font-black uppercase text-slate-typography/40 tracking-widest">Data</th>
                         <th className="px-8 py-5 text-xs font-black uppercase text-slate-typography/40 tracking-widest text-right">Azioni</th>
                       </>
                     )}
@@ -579,9 +566,6 @@ export default function AdminDashboard() {
                   {activeTab === 'progetti' && projects.map(p => (
                     <tr key={p.id} className="hover:bg-soft-gray/30 transition-colors">
                       <td className="px-8 py-6 font-bold text-slate-typography">{p.title}</td>
-                      <td className="px-8 py-6 text-slate-typography/60 font-medium">
-                        {format(new Date(p.date), 'dd/MM/yyyy')}
-                      </td>
                       <td className="px-8 py-6 text-right space-x-2">
                         <button onClick={() => openEditForm(p)} className="p-2 text-slate-typography/30 hover:text-primary transition-colors"><Edit size={20} /></button>
                         <button onClick={() => handleDelete(p.id)} className="p-2 text-slate-typography/30 hover:text-red-500 transition-colors"><Trash2 size={20} /></button>
@@ -879,8 +863,6 @@ export default function AdminDashboard() {
               {formType === 'progetti' && (
                 <>
                   <input className="w-full border rounded-xl px-4 py-3" placeholder="Titolo*" value={projectForm.title} onChange={(e) => setProjectForm((p) => ({ ...p, title: e.target.value }))} required />
-                  <input type="date" className="w-full border rounded-xl px-4 py-3" value={projectForm.date} onChange={(e) => setProjectForm((p) => ({ ...p, date: e.target.value }))} required />
-                  <input className="w-full border rounded-xl px-4 py-3" placeholder="Orario" value={projectForm.time} onChange={(e) => setProjectForm((p) => ({ ...p, time: e.target.value }))} />
                   <input className="w-full border rounded-xl px-4 py-3" placeholder="Luogo" value={projectForm.location} onChange={(e) => setProjectForm((p) => ({ ...p, location: e.target.value }))} />
                   <textarea className="w-full border rounded-xl px-4 py-3" placeholder="Descrizione" value={projectForm.description} onChange={(e) => setProjectForm((p) => ({ ...p, description: e.target.value }))} />
                   <input className="w-full border rounded-xl px-4 py-3" placeholder="Attivita (separate da virgola)" value={projectForm.activities} onChange={(e) => setProjectForm((p) => ({ ...p, activities: e.target.value }))} />
