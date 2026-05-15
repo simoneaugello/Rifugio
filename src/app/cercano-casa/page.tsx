@@ -1,8 +1,9 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { fetchAnimals, type Animal } from '@/lib/api';
-import { Search, Dog, Cat, Star, X, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Search, Dog, Cat, Star, X, ChevronLeft, ChevronRight, Maximize2 } from 'lucide-react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { cn } from '@/lib/utils';
 import { publicMediaUrl } from '@/lib/mediaUrl';
@@ -34,6 +35,8 @@ const calculateAgeLabel = (birthDate?: string | null, fallbackAge?: string): str
 
 function AnimalCard({ animal }: { animal: Animal }) {
   const [currentImg, setCurrentImg] = useState(0);
+  const [lightboxOpen, setLightboxOpen] = useState(false);
+  const [lightboxIndex, setLightboxIndex] = useState(0);
   const images = animal.cover_image
     ? [animal.cover_image, ...(animal.images || [])]
     : animal.images?.length
@@ -50,25 +53,75 @@ function AnimalCard({ animal }: { animal: Animal }) {
 
   const next = (e: React.MouseEvent) => {
     e.preventDefault();
+    e.stopPropagation();
     if (normalizedImages.length <= 1) return;
     setCurrentImg((prev) => (prev + 1) % normalizedImages.length);
   };
 
   const prev = (e: React.MouseEvent) => {
     e.preventDefault();
+    e.stopPropagation();
     if (normalizedImages.length <= 1) return;
     setCurrentImg((prev) => (prev - 1 + normalizedImages.length) % normalizedImages.length);
   };
+
+  const openLightbox = () => {
+    if (normalizedImages.length === 0) return;
+    setLightboxIndex(currentImg);
+    setLightboxOpen(true);
+  };
+
+  const closeLightbox = () => setLightboxOpen(false);
+
+  const lightboxPrev = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    setLightboxIndex((i) => (i - 1 + normalizedImages.length) % normalizedImages.length);
+  };
+
+  const lightboxNext = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    setLightboxIndex((i) => (i + 1) % normalizedImages.length);
+  };
+
+  useEffect(() => {
+    if (!lightboxOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') closeLightbox();
+      if (e.key === 'ArrowLeft' && normalizedImages.length > 1) {
+        setLightboxIndex((i) => (i - 1 + normalizedImages.length) % normalizedImages.length);
+      }
+      if (e.key === 'ArrowRight' && normalizedImages.length > 1) {
+        setLightboxIndex((i) => (i + 1) % normalizedImages.length);
+      }
+    };
+    document.body.style.overflow = 'hidden';
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = '';
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [lightboxOpen, normalizedImages.length]);
 
   return (
     <div className="group bg-white rounded-[2.5rem] overflow-hidden border border-stone-200 shadow-sm hover:shadow-xl transition-all duration-500 flex flex-col h-full">
       <div className="relative h-72 overflow-hidden bg-stone-100">
         {normalizedImages.length > 0 ? (
-          <img
-            src={normalizedImages[currentImg]}
-            alt={animal.name}
-            className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
-          />
+          <button
+            type="button"
+            onClick={openLightbox}
+            className="relative block w-full h-full cursor-zoom-in focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset"
+            aria-label={`Apri foto di ${animal.name} a schermo intero`}
+          >
+            <img
+              src={normalizedImages[currentImg]}
+              alt={animal.name}
+              className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110 pointer-events-none"
+            />
+            <span className="absolute bottom-3 right-3 flex items-center gap-1.5 bg-black/50 text-white text-[10px] font-bold uppercase tracking-wider px-2.5 py-1.5 rounded-full opacity-0 group-hover:opacity-100 transition-opacity">
+              <Maximize2 size={12} />
+              Ingrandisci
+            </span>
+          </button>
         ) : (
           <div className="w-full h-full flex items-center justify-center text-stone-300">
             {animal.species === 'Cane' ? <Dog size={64} /> : animal.species === 'Gatto' ? <Cat size={64} /> : <Star size={64} />}
@@ -77,14 +130,18 @@ function AnimalCard({ animal }: { animal: Animal }) {
         {normalizedImages.length > 1 && (
           <>
             <button
+              type="button"
               onClick={prev}
-              className="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 bg-white/85 rounded-full flex items-center justify-center text-slate-typography shadow-sm opacity-0 group-hover:opacity-100 transition-opacity hover:bg-white"
+              className="absolute left-3 top-1/2 -translate-y-1/2 z-10 w-9 h-9 bg-white/85 rounded-full flex items-center justify-center text-slate-typography shadow-sm opacity-0 group-hover:opacity-100 transition-opacity hover:bg-white"
+              aria-label="Foto precedente"
             >
               <ChevronLeft size={18} />
             </button>
             <button
+              type="button"
               onClick={next}
-              className="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 bg-white/85 rounded-full flex items-center justify-center text-slate-typography shadow-sm opacity-0 group-hover:opacity-100 transition-opacity hover:bg-white"
+              className="absolute right-3 top-1/2 -translate-y-1/2 z-10 w-9 h-9 bg-white/85 rounded-full flex items-center justify-center text-slate-typography shadow-sm opacity-0 group-hover:opacity-100 transition-opacity hover:bg-white"
+              aria-label="Foto successiva"
             >
               <ChevronRight size={18} />
             </button>
@@ -101,12 +158,68 @@ function AnimalCard({ animal }: { animal: Animal }) {
             </div>
           </>
         )}
-        <div className="absolute top-4 right-4 flex flex-col gap-2">
+        <div className="absolute top-4 right-4 flex flex-col gap-2 z-10 pointer-events-none">
           <span className="bg-white/90 backdrop-blur-sm text-slate-typography px-4 py-1.5 rounded-full text-xs font-bold shadow-sm border border-white/20">
             {animal.status}
           </span>
         </div>
       </div>
+
+      {lightboxOpen &&
+        normalizedImages.length > 0 &&
+        typeof document !== 'undefined' &&
+        createPortal(
+        <div
+          className="fixed inset-0 z-[100] flex flex-col bg-black/95"
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Galleria foto di ${animal.name}`}
+          onClick={closeLightbox}
+        >
+          <div className="flex items-center justify-between px-4 py-3 text-white shrink-0" onClick={(e) => e.stopPropagation()}>
+            <p className="font-bold font-serif text-lg truncate pr-4">{animal.name}</p>
+            <button
+              type="button"
+              onClick={closeLightbox}
+              className="w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition-colors shrink-0"
+              aria-label="Chiudi"
+            >
+              <X size={22} />
+            </button>
+          </div>
+          <div className="relative flex-1 flex items-center justify-center min-h-0 px-4 pb-6" onClick={(e) => e.stopPropagation()}>
+            <img
+              src={normalizedImages[lightboxIndex]}
+              alt={`${animal.name} — foto ${lightboxIndex + 1} di ${normalizedImages.length}`}
+              className="max-w-full max-h-[calc(100vh-5rem)] w-auto h-auto object-contain"
+            />
+            {normalizedImages.length > 1 && (
+              <>
+                <button
+                  type="button"
+                  onClick={lightboxPrev}
+                  className="absolute left-2 sm:left-6 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition-colors"
+                  aria-label="Foto precedente"
+                >
+                  <ChevronLeft size={24} />
+                </button>
+                <button
+                  type="button"
+                  onClick={lightboxNext}
+                  className="absolute right-2 sm:right-6 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition-colors"
+                  aria-label="Foto successiva"
+                >
+                  <ChevronRight size={24} />
+                </button>
+                <p className="absolute bottom-0 left-1/2 -translate-x-1/2 text-white/70 text-sm font-medium">
+                  {lightboxIndex + 1} / {normalizedImages.length}
+                </p>
+              </>
+            )}
+          </div>
+        </div>,
+        document.body
+      )}
       
       <div className="p-8 flex flex-col flex-grow">
         <div className="flex justify-between items-start mb-4">
