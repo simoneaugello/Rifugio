@@ -49,7 +49,6 @@ export default function AdminDashboard() {
     diet: '',
     past_history: '',
     status: 'Disponibile',
-    size: '',
   });
   const [productForm, setProductForm] = useState({
     name: '',
@@ -126,7 +125,6 @@ export default function AdminDashboard() {
       diet: '',
       past_history: '',
       status: 'Disponibile',
-      size: '',
     });
     setProductForm({ name: '', description: '' });
     setEventForm({
@@ -254,7 +252,6 @@ export default function AdminDashboard() {
         diet: a.diet || '',
         past_history: a.past_history || '',
         status: a.status || 'Disponibile',
-        size: a.size || '',
       });
       setAnimalExistingImages(a.images || []);
       setAnimalRemovedImages([]);
@@ -637,6 +634,41 @@ export default function AdminDashboard() {
                     <option value="Maschio">Maschio</option>
                     <option value="Femmina">Femmina</option>
                   </select>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div className="space-y-1">
+                      <label className="block text-xs font-semibold text-slate-500">Sterilizzato</label>
+                      <select
+                        className="w-full border rounded-xl px-4 py-3 bg-white"
+                        value={animalForm.sterilized ? 'yes' : 'no'}
+                        onChange={(e) => setAnimalForm((p) => ({ ...p, sterilized: e.target.value === 'yes' }))}
+                      >
+                        <option value="no">No</option>
+                        <option value="yes">Sì</option>
+                      </select>
+                    </div>
+                    <div className="space-y-1">
+                      <label className="block text-xs font-semibold text-slate-500">Libretto sanitario</label>
+                      <select
+                        className="w-full border rounded-xl px-4 py-3 bg-white"
+                        value={animalForm.health_booklet ? 'yes' : 'no'}
+                        onChange={(e) => setAnimalForm((p) => ({ ...p, health_booklet: e.target.value === 'yes' }))}
+                      >
+                        <option value="no">No</option>
+                        <option value="yes">Sì</option>
+                      </select>
+                    </div>
+                    <div className="space-y-1">
+                      <label className="block text-xs font-semibold text-slate-500">Microchip</label>
+                      <select
+                        className="w-full border rounded-xl px-4 py-3 bg-white"
+                        value={animalForm.microchip ? 'yes' : 'no'}
+                        onChange={(e) => setAnimalForm((p) => ({ ...p, microchip: e.target.value === 'yes' }))}
+                      >
+                        <option value="no">No</option>
+                        <option value="yes">Sì</option>
+                      </select>
+                    </div>
+                  </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div className="space-y-1">
                       <label className="block text-xs font-semibold text-slate-500">Data di nascita</label>
