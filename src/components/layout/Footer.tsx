@@ -28,6 +28,13 @@ export default function Footer() {
                 className="h-35 w-auto object-contain"
               />
             </a>
+            <a href="https://www.ilpelosauro.it/" target="_blank" rel="noopener noreferrer" aria-label="Apri sito Il Pelosauro">
+              <img
+                src="/img/global/ilpelosauro-logo-e1448052895627-IlPelosauro.jpg.jpeg"
+                alt="Il Pelosauro"
+                className="h-35 w-auto object-contain"
+              />
+            </a>
           </div>
         </div>
       </div>
