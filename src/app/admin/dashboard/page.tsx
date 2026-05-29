@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   adminCreateAnimal, adminDeleteAnimal, adminFetchAnimals, adminUpdateAnimal,
   adminCreateEvent, adminDeleteEvent, adminFetchEvents, adminUpdateEvent,
@@ -10,7 +11,7 @@ import {
   type Animal, type ContactRequest, type Event, type Product, type Project
 } from '@/lib/api';
 import {
-  ArrowDown, ArrowUp, Briefcase, Calendar, Dog, Edit, LayoutDashboard, LogOut, MessageSquare, Plus, ShoppingBag, Trash2, X
+  ArrowDown, ArrowUp, Briefcase, Calendar, Dog, Edit, LayoutDashboard, LogOut, Mail, MessageSquare, Phone, Plus, ShoppingBag, Trash2, X
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { cn } from '@/lib/utils';
@@ -21,6 +22,116 @@ type Tab = 'animali' | 'scuderia' | 'prodotti' | 'eventi' | 'progetti' | 'contat
 type FormTab = Exclude<Tab, 'contatti'>;
 type FormMode = 'create' | 'edit';
 
+function ContactDetailModal({
+  contact,
+  onClose,
+  onDelete,
+}: {
+  contact: ContactRequest;
+  onClose: () => void;
+  onDelete: () => void;
+}) {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    document.body.style.overflow = 'hidden';
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = '';
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [onClose]);
+
+  const infoRows: { label: string; value: string }[] = [
+    { label: 'Nome', value: contact.nome || '—' },
+    { label: 'Email', value: contact.email || '—' },
+    { label: 'Telefono', value: contact.telefono || '—' },
+    { label: 'Tipo richiesta', value: contact.tipo || '—' },
+    {
+      label: 'Data invio',
+      value: format(new Date(contact.created_at), 'dd/MM/yyyy HH:mm'),
+    },
+  ];
+
+  const modal = (
+    <div
+      className="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6 bg-black/60"
+      role="dialog"
+      aria-modal="true"
+      aria-label={`Messaggio di ${contact.nome}`}
+      onClick={onClose}
+    >
+      <div
+        className="bg-white rounded-[2rem] w-full max-w-2xl max-h-[90vh] overflow-hidden flex flex-col shadow-2xl"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="flex items-center justify-between px-6 sm:px-8 py-5 border-b border-stone-100 shrink-0">
+          <div>
+            <p className="text-[10px] font-black uppercase tracking-[0.2em] text-primary mb-1">Messaggio ricevuto</p>
+            <h2 className="text-2xl font-bold text-slate-typography font-serif">{contact.nome}</h2>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            className="w-10 h-10 rounded-full border border-stone-200 flex items-center justify-center hover:bg-stone-50"
+            aria-label="Chiudi"
+          >
+            <X size={20} />
+          </button>
+        </div>
+
+        <div className="flex-1 overflow-y-auto px-6 sm:px-8 py-6 space-y-6">
+          <dl className="space-y-3">
+            {infoRows.map(({ label, value }) => (
+              <div key={label} className="grid grid-cols-[minmax(0,8rem)_1fr] gap-3 text-sm">
+                <dt className="font-bold text-slate-typography/50 uppercase text-[11px] tracking-wide pt-0.5">{label}</dt>
+                <dd className="text-slate-typography font-medium break-words">{value}</dd>
+              </div>
+            ))}
+          </dl>
+
+          <div>
+            <h3 className="text-xs font-black uppercase tracking-widest text-slate-typography/40 mb-3">Messaggio</h3>
+            <p className="text-slate-typography/80 text-sm sm:text-base leading-relaxed whitespace-pre-wrap break-words bg-soft-gray/50 rounded-2xl p-5 border border-stone-100">
+              {contact.messaggio?.trim() || '—'}
+            </p>
+          </div>
+        </div>
+
+        <div className="shrink-0 px-6 sm:px-8 py-5 border-t border-stone-100 bg-soft-gray/30 flex flex-col sm:flex-row gap-3">
+          {contact.email && (
+            <a
+              href={`mailto:${contact.email}`}
+              className="inline-flex items-center justify-center gap-2 flex-1 bg-primary text-white py-3 rounded-xl font-bold hover:bg-primary-hover transition-colors"
+            >
+              <Mail size={18} /> Rispondi via email
+            </a>
+          )}
+          {contact.telefono && (
+            <a
+              href={`tel:${contact.telefono.replace(/\s/g, '')}`}
+              className="inline-flex items-center justify-center gap-2 flex-1 bg-white border border-stone-200 text-slate-typography py-3 rounded-xl font-bold hover:bg-stone-50 transition-colors"
+            >
+              <Phone size={18} /> Chiama
+            </a>
+          )}
+          <button
+            type="button"
+            onClick={onDelete}
+            className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl font-bold text-red-600 bg-red-50 hover:bg-red-100 transition-colors"
+          >
+            <Trash2 size={18} /> Elimina
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+
+  if (typeof document === 'undefined') return null;
+  return createPortal(modal, document.body);
+}
+
 export default function AdminDashboard() {
   const [activeTab, setActiveTab] = useState<Tab>('animali');
   const [animals, setAnimals] = useState<Animal[]>([]);
@@ -28,6 +139,7 @@ export default function AdminDashboard() {
   const [events, setEvents] = useState<Event[]>([]);
   const [projects, setProjects] = useState<Project[]>([]);
   const [contacts, setContacts] = useState<ContactRequest[]>([]);
+  const [selectedContact, setSelectedContact] = useState<ContactRequest | null>(null);
   const [loading, setLoading] = useState(true);
   const [formError, setFormError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -207,6 +319,7 @@ export default function AdminDashboard() {
       } else if (activeTab === 'contatti') {
         await adminDeleteContact(id);
         setContacts(prev => prev.filter(c => c.id !== id));
+        setSelectedContact((prev) => (prev?.id === id ? null : prev));
       }
     } catch (err) {
       alert('Errore durante l\'eliminazione');
@@ -518,16 +631,40 @@ export default function AdminDashboard() {
                   ))}
                   
                   {activeTab === 'contatti' && contacts.map(c => (
-                    <tr key={c.id} className="hover:bg-soft-gray/30 transition-colors">
+                    <tr
+                      key={c.id}
+                      onClick={() => setSelectedContact(c)}
+                      className="hover:bg-soft-gray/30 transition-colors cursor-pointer"
+                    >
                       <td className="px-8 py-6">
                         <div className="font-bold text-slate-typography">{c.nome}</div>
                         <div className="text-xs text-slate-typography/50">{c.email}</div>
+                        {c.telefono && (
+                          <div className="text-xs text-slate-typography/50 mt-0.5">{c.telefono}</div>
+                        )}
                       </td>
-                      <td className="px-8 py-6 text-slate-typography/70 font-medium max-w-lg truncate">{c.messaggio}</td>
-                      <td className="px-8 py-6 text-slate-typography/60 font-medium italic">"{c.tipo}"</td>
-                      <td className="px-8 py-6 text-slate-typography/60">{format(new Date(c.created_at), 'dd/MM/yyyy HH:mm')}</td>
+                      <td className="px-8 py-6 text-slate-typography/70 font-medium max-w-md">
+                        <p className="line-clamp-2">{c.messaggio}</p>
+                        <span className="text-[11px] font-bold text-primary uppercase tracking-wide mt-1 inline-block">
+                          Clicca per leggere tutto
+                        </span>
+                      </td>
+                      <td className="px-8 py-6 text-slate-typography/60 font-medium italic">&quot;{c.tipo}&quot;</td>
+                      <td className="px-8 py-6 text-slate-typography/60 whitespace-nowrap">
+                        {format(new Date(c.created_at), 'dd/MM/yyyy HH:mm')}
+                      </td>
                       <td className="px-8 py-6 text-right">
-                        <button onClick={() => handleDelete(c.id)} className="p-2 text-slate-typography/30 hover:text-red-500 transition-colors"><Trash2 size={20} /></button>
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleDelete(c.id);
+                          }}
+                          className="p-2 text-slate-typography/30 hover:text-red-500 transition-colors"
+                          aria-label="Elimina messaggio"
+                        >
+                          <Trash2 size={20} />
+                        </button>
                       </td>
                     </tr>
                   ))}
@@ -585,6 +722,14 @@ export default function AdminDashboard() {
           </div>
         )}
       </main>
+
+      {selectedContact && (
+        <ContactDetailModal
+          contact={selectedContact}
+          onClose={() => setSelectedContact(null)}
+          onDelete={() => handleDelete(selectedContact.id)}
+        />
+      )}
 
       {showForm && (
         <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-6">
