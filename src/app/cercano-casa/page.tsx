@@ -78,11 +78,9 @@ function AnimalDetailModal({ animal, onClose }: { animal: Animal; onClose: () =>
   }, [onClose, normalizedImages.length]);
 
   const infoRows: { label: string; value: string }[] = [
-    { label: 'Specie', value: animal.species },
     { label: 'Razza', value: animal.breed || '—' },
     { label: 'Età', value: ageLabel || '—' },
     { label: 'Sesso', value: animal.sex || '—' },
-    { label: 'Stato', value: animal.status || '—' },
     { label: 'Sterilizzato', value: boolLabel(animal.sterilized) },
     { label: 'Libretto sanitario', value: boolLabel(animal.health_booklet) },
     { label: 'Microchip', value: boolLabel(animal.microchip) },
@@ -320,11 +318,6 @@ function AnimalCard({ animal, onOpen }: { animal: Animal; onOpen: () => void }) 
             </div>
           </>
         )}
-        <div className="absolute top-4 right-4 z-10">
-          <span className="bg-white/90 backdrop-blur-sm text-slate-typography px-4 py-1.5 rounded-full text-xs font-bold shadow-sm border border-white/20">
-            {animal.status}
-          </span>
-        </div>
       </div>
 
       <div className="p-8 flex flex-col flex-grow">
@@ -336,9 +329,11 @@ function AnimalCard({ animal, onOpen }: { animal: Animal; onOpen: () => void }) 
         </div>
 
         <div className="flex flex-wrap gap-2 mb-6">
-          <span className="text-[12px] bg-soft-gray text-slate-typography/60 px-3 py-1 rounded-full font-bold uppercase transition-colors group-hover:bg-primary/10 group-hover:text-primary">
-            {animal.breed || animal.species}
-          </span>
+          {animal.breed && (
+            <span className="text-[12px] bg-soft-gray text-slate-typography/60 px-3 py-1 rounded-full font-bold uppercase transition-colors group-hover:bg-primary/10 group-hover:text-primary">
+              {animal.breed}
+            </span>
+          )}
           <span className="text-[12px] bg-soft-gray text-slate-typography/60 px-3 py-1 rounded-full font-bold uppercase">
             {animal.sex}
           </span>

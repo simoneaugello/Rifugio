@@ -49,13 +49,12 @@ export default function PensionePage() {
               Il tuo cane potrà godersi ampi spazi verdi nella campagna canavesana, in un&apos;atmosfera serena e familiare, accudito con la stessa cura e dedizione che riserviamo ai nostri ospiti fissi.
             </p>
             
-            <div className="grid grid-cols-2 gap-4 mb-8">
-               <div className="rounded-2xl overflow-hidden aspect-video shadow-sm">
-                <img src="/img/pensione/WhatsApp%20Image%202026-05-04%20at%2011.24.42.jpeg" alt="Cane in pensione" className="w-full h-full object-cover hover:scale-105 transition-transform duration-500" />
-              </div>
-              <div className="rounded-2xl overflow-hidden aspect-video shadow-sm">
-                <img src="/img/pensione/WhatsApp%20Image%202026-05-04%20at%2011.24.51.jpeg" alt="Area verde pensione" className="w-full h-full object-cover object-[center_70%] hover:scale-105 transition-transform duration-500" />
-              </div>
+            <div className="rounded-2xl overflow-hidden aspect-video shadow-sm mb-8">
+              <img
+                src="/img/pensione/laghetto.jpg"
+                alt="Laghetto nella struttura"
+                className="w-full h-full object-cover hover:scale-105 transition-transform duration-500"
+              />
             </div>
 
             <a
@@ -127,9 +126,6 @@ export default function PensionePage() {
             </div>
             <div className="rounded-3xl overflow-hidden shadow-sm relative group lg:row-span-2 lg:col-span-1">
               <img src="/img/pensione/whatsapp-image-2024-05-30-at-17.26.36-1.jpeg" alt="Ospiti in pensione" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
-            </div>
-            <div className="rounded-3xl overflow-hidden shadow-sm relative group lg:col-span-2">
-              <img src="/img/pensione/retrobox16624-1.jpg" alt="Retro box" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
             </div>
           </div>
         </div>

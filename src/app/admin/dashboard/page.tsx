@@ -338,6 +338,9 @@ export default function AdminDashboard() {
     setEditingId(null);
     setFormMode('create');
     setFormType(activeTab);
+    if (activeTab === 'animali') {
+      setAnimalForm((p) => ({ ...p, species: 'Cane', status: 'Disponibile' }));
+    }
     setShowForm(true);
   };
 
@@ -573,8 +576,12 @@ export default function AdminDashboard() {
                     {(activeTab === 'animali' || activeTab === 'scuderia') && (
                       <>
                         <th className="px-8 py-5 text-xs font-black uppercase text-slate-typography/40 tracking-widest">Nome</th>
-                        <th className="px-8 py-5 text-xs font-black uppercase text-slate-typography/40 tracking-widest">Specie/Razza</th>
-                        <th className="px-8 py-5 text-xs font-black uppercase text-slate-typography/40 tracking-widest">Stato</th>
+                        <th className="px-8 py-5 text-xs font-black uppercase text-slate-typography/40 tracking-widest">
+                          {activeTab === 'animali' ? 'Razza' : 'Specie/Razza'}
+                        </th>
+                        {activeTab === 'scuderia' && (
+                          <th className="px-8 py-5 text-xs font-black uppercase text-slate-typography/40 tracking-widest">Stato</th>
+                        )}
                         <th className="px-8 py-5 text-xs font-black uppercase text-slate-typography/40 tracking-widest text-right">Azioni</th>
                       </>
                     )}
@@ -617,12 +624,16 @@ export default function AdminDashboard() {
                           <span className="font-bold text-slate-typography">{a.name}</span>
                         </div>
                       </td>
-                      <td className="px-8 py-6 text-slate-typography/60 font-medium">{a.species} - {a.breed}</td>
-                      <td className="px-8 py-6">
-                        <span className="px-3 py-1 bg-primary/10 text-primary rounded-full text-xs font-black uppercase">
-                          {a.status}
-                        </span>
+                      <td className="px-8 py-6 text-slate-typography/60 font-medium">
+                        {activeTab === 'animali' ? (a.breed || '—') : `${a.species} - ${a.breed}`}
                       </td>
+                      {activeTab === 'scuderia' && (
+                        <td className="px-8 py-6">
+                          <span className="px-3 py-1 bg-primary/10 text-primary rounded-full text-xs font-black uppercase">
+                            {a.status}
+                          </span>
+                        </td>
+                      )}
                       <td className="px-8 py-6 text-right space-x-2">
                         <button onClick={() => openEditForm(a)} className="p-2 text-slate-typography/30 hover:text-primary transition-colors"><Edit size={20} /></button>
                         <button onClick={() => handleDelete(a.id)} className="p-2 text-slate-typography/30 hover:text-red-500 transition-colors"><Trash2 size={20} /></button>
@@ -753,17 +764,19 @@ export default function AdminDashboard() {
                     onChange={(e) => setAnimalForm((p) => ({ ...p, name: e.target.value }))}
                     required
                   />
-                  <select
-                    className="w-full border rounded-xl px-4 py-3 bg-white"
-                    value={animalForm.species}
-                    onChange={(e) => setAnimalForm((p) => ({ ...p, species: e.target.value }))}
-                    required
-                  >
-                    <option value="">Specie*</option>
-                    {animalSpeciesOptions.map((species) => (
-                      <option key={species} value={species}>{species}</option>
-                    ))}
-                  </select>
+                  {formType === 'scuderia' && (
+                    <select
+                      className="w-full border rounded-xl px-4 py-3 bg-white"
+                      value={animalForm.species}
+                      onChange={(e) => setAnimalForm((p) => ({ ...p, species: e.target.value }))}
+                      required
+                    >
+                      <option value="">Specie*</option>
+                      {animalSpeciesOptions.map((species) => (
+                        <option key={species} value={species}>{species}</option>
+                      ))}
+                    </select>
+                  )}
                   <input
                     className="w-full border rounded-xl px-4 py-3"
                     placeholder="Razza"
@@ -840,12 +853,14 @@ export default function AdminDashboard() {
                       />
                     </div>
                   </div>
-                  <input
-                    className="w-full border rounded-xl px-4 py-3"
-                    placeholder="Stato (es. Disponibile)"
-                    value={animalForm.status}
-                    onChange={(e) => setAnimalForm((p) => ({ ...p, status: e.target.value }))}
-                  />
+                  {formType === 'scuderia' && (
+                    <input
+                      className="w-full border rounded-xl px-4 py-3"
+                      placeholder="Stato (es. Disponibile)"
+                      value={animalForm.status}
+                      onChange={(e) => setAnimalForm((p) => ({ ...p, status: e.target.value }))}
+                    />
+                  )}
                   <textarea
                     className="w-full border rounded-xl px-4 py-3"
                     placeholder="Descrizione..."
