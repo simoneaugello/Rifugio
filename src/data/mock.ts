@@ -20,7 +20,7 @@ export const navigation = {
     },
     {
       name: 'Come Aiutare', children: [
-        { name: 'Volontariato / Donazioni', href: '/aiutarci' },
+        { name: 'Adozioni a Distanza, Volontariato e Donazioni', href: '/aiutarci' },
         { name: 'Shop', href: '/shop' },
       ]
     },
@@ -34,7 +34,7 @@ export const navigation = {
     { name: 'Cercano Casa', href: '/cercano-casa' },
     { name: 'Pensione', href: '/pensione' },
     { name: 'La Scuderia', href: '/scuderia' },
-    { name: 'Come Aiutare', href: '/aiutarci' },
+    { name: 'Adozioni a Distanza, Volontariato e Donazioni', href: '/aiutarci' },
     { name: 'Shop', href: '/shop' },
     { name: 'Eventi', href: '/eventi' },
     { name: 'Progetti', href: '/progetti' },
@@ -86,7 +86,7 @@ export const pillars = [
     description: 'Sostieni uno dei nostri animali nel suo percorso, anche se non puoi portarlo a casa con te.',
     icon: Heart,
     cta: 'Scopri di più',
-    href: '/cercano-casa'
+    href: '/aiutarci#adozione-distanza'
   },
   {
     title: 'Volontariato',

@@ -164,7 +164,7 @@ export default function ScuderiaPage() {
                 Questo vi darà la possibilità di venire presso il nostro centro e occuparvi del vostro animale adottato spazzolandolo, accudendolo, portandolo a passeggio.
               </p>
             </div>
-            <a href="/contatti?tipo=adozione-distanza" className="inline-block bg-white text-primary border-2 border-primary/20 font-bold px-8 py-4 rounded-2xl hover:bg-primary/5 transition-colors shadow-sm">
+            <a href="/aiutarci#adozione-distanza" className="inline-block bg-white text-primary border-2 border-primary/20 font-bold px-8 py-4 rounded-2xl hover:bg-primary/5 transition-colors shadow-sm">
               Richiedi Adozione a Distanza
             </a>
           </div>

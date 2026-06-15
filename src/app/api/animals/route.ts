@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { supabase } from '@/lib/supabaseClient';
+import { DISTANCE_ADOPTION_STATUS, isDistanceAdoptionAnimal } from '@/lib/animalGroups';
 
 interface Animal {
   id: number;
@@ -39,8 +40,13 @@ export async function GET(request: NextRequest) {
       .select('id,name,species,breed,age,birth_date,sex,sterilized,health_booklet,microchip,health_issues,diet,status,size,cover_image,created_at')
       .order('created_at', { ascending: false });
 
-    if (group === 'animali') query = query.in('species', ['Cane', 'Gatto']);
-    if (group === 'scuderia') query = query.in('species', ['Cavallo', 'Asino']);
+    if (group === 'distanza') {
+      query = query.eq('status', DISTANCE_ADOPTION_STATUS).eq('species', 'Cane');
+    } else if (group === 'animali') {
+      query = query.in('species', ['Cane', 'Gatto']);
+    } else if (group === 'scuderia') {
+      query = query.in('species', ['Cavallo', 'Asino']);
+    }
     if (species) query = query.eq('species', species);
     if (size) query = query.eq('size', size);
     if (status) {
@@ -54,7 +60,12 @@ export async function GET(request: NextRequest) {
     const { data: rows, error } = await query;
     if (error) throw error;
 
-    const animalIds = (rows || []).map((r) => r.id);
+    const filteredRows =
+      group === 'animali'
+        ? (rows || []).filter((r) => !isDistanceAdoptionAnimal(r))
+        : rows || [];
+
+    const animalIds = filteredRows.map((r) => r.id);
     const { data: mediaRows, error: mediaError } = animalIds.length
       ? await supabase.from('media').select('animal_id,url').in('animal_id', animalIds).order('sort_order', { ascending: true }).order('id', { ascending: true })
       : { data: [], error: null };
@@ -67,7 +78,7 @@ export async function GET(request: NextRequest) {
       mediaByAnimal.set(m.animal_id, current);
     });
 
-    const animals = (rows || []).map((r) => ({
+    const animals = filteredRows.map((r) => ({
       ...r,
       sterilized: !!r.sterilized,
       health_booklet: !!r.health_booklet,

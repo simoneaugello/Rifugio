@@ -11,14 +11,15 @@ import {
   type Animal, type ContactRequest, type Event, type Product, type Project
 } from '@/lib/api';
 import {
-  ArrowDown, ArrowUp, Briefcase, Calendar, Dog, Edit, LayoutDashboard, LogOut, Mail, MessageSquare, Phone, Plus, ShoppingBag, Trash2, X
+  ArrowDown, ArrowUp, Briefcase, Calendar, Dog, Edit, HeartHandshake, LayoutDashboard, LogOut, Mail, MessageSquare, Phone, Plus, ShoppingBag, Trash2, X
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { cn } from '@/lib/utils';
+import { DISTANCE_ADOPTION_STATUS } from '@/lib/animalGroups';
 import { format } from 'date-fns';
 import { publicMediaUrl } from '@/lib/mediaUrl';
 
-type Tab = 'animali' | 'scuderia' | 'prodotti' | 'eventi' | 'progetti' | 'contatti';
+type Tab = 'animali' | 'adozione-distanza' | 'scuderia' | 'prodotti' | 'eventi' | 'progetti' | 'contatti';
 type FormTab = Exclude<Tab, 'contatti'>;
 type FormMode = 'create' | 'edit';
 
@@ -286,6 +287,7 @@ export default function AdminDashboard() {
     setLoading(true);
     try {
       if (activeTab === 'animali') setAnimals(await adminFetchAnimals(undefined, 'animali'));
+      if (activeTab === 'adozione-distanza') setAnimals(await adminFetchAnimals(undefined, 'distanza'));
       if (activeTab === 'scuderia') setAnimals(await adminFetchAnimals(undefined, 'scuderia'));
       if (activeTab === 'prodotti') setProducts(await adminFetchProducts());
       if (activeTab === 'eventi') setEvents(await adminFetchEvents());
@@ -293,7 +295,12 @@ export default function AdminDashboard() {
       if (activeTab === 'contatti') setContacts(await adminFetchContacts());
     } catch (err) {
       console.error(err);
-      router.push('/admin');
+      const message = err instanceof Error ? err.message : 'Errore nel caricamento';
+      if (message === 'Non autorizzato') {
+        router.push('/admin');
+      } else {
+        setFormError(message);
+      }
     } finally {
       setLoading(false);
     }
@@ -306,7 +313,7 @@ export default function AdminDashboard() {
   const handleDelete = async (id: number) => {
     if (!confirm('Sei sicuro di voler eliminare questo elemento?')) return;
     try {
-      if (activeTab === 'animali' || activeTab === 'scuderia') {
+      if (activeTab === 'animali' || activeTab === 'adozione-distanza' || activeTab === 'scuderia') {
         await adminDeleteAnimal(id);
         setAnimals(prev => prev.filter(a => a.id !== id));
       } else if (activeTab === 'prodotti') {
@@ -343,6 +350,9 @@ export default function AdminDashboard() {
     if (activeTab === 'animali') {
       setAnimalForm((p) => ({ ...p, species: 'Cane', status: 'Disponibile' }));
     }
+    if (activeTab === 'adozione-distanza') {
+      setAnimalForm((p) => ({ ...p, species: 'Cane', status: DISTANCE_ADOPTION_STATUS }));
+    }
     setShowForm(true);
   };
 
@@ -354,7 +364,7 @@ export default function AdminDashboard() {
     setFormType(activeTab);
     setEditingId(item.id);
 
-    if (activeTab === 'animali' || activeTab === 'scuderia') {
+    if (activeTab === 'animali' || activeTab === 'adozione-distanza' || activeTab === 'scuderia') {
       const a = item as Animal;
       setAnimalForm({
         name: a.name || '',
@@ -432,10 +442,20 @@ export default function AdminDashboard() {
     setFormError(null);
     setIsSubmitting(true);
     try {
-      if (formType === 'animali' || formType === 'scuderia') {
+      if (formType === 'animali' || formType === 'adozione-distanza' || formType === 'scuderia') {
         const fd = new FormData();
         const ageLabel = animalForm.birth_date ? calculateAgeLabel(animalForm.birth_date) : animalForm.age;
-        const payload = { ...animalForm, age: ageLabel };
+        const payload = {
+          ...animalForm,
+          age: ageLabel,
+          species: formType === 'adozione-distanza' ? 'Cane' : animalForm.species,
+          status:
+            formType === 'adozione-distanza'
+              ? DISTANCE_ADOPTION_STATUS
+              : formType === 'animali'
+                ? animalForm.status || 'Disponibile'
+                : animalForm.status,
+        };
         Object.entries(payload).forEach(([key, value]) => fd.append(key, String(value)));
         for (const file of animalNewImages) fd.append('images', file);
         if (formMode === 'create') await adminCreateAnimal(fd);
@@ -505,6 +525,7 @@ export default function AdminDashboard() {
 
   const sidebarItems = [
     { id: 'animali', label: 'Cercano Casa', icon: Dog },
+    { id: 'adozione-distanza', label: 'Adozione a Distanza', icon: HeartHandshake },
     { id: 'scuderia', label: 'Scuderia', icon: Dog },
     { id: 'prodotti', label: 'Negozio', icon: ShoppingBag },
     { id: 'eventi', label: 'Eventi', icon: Calendar },
@@ -576,11 +597,11 @@ export default function AdminDashboard() {
               <table className="w-full text-left">
                 <thead className="bg-soft-gray/50 border-b border-stone-100">
                   <tr>
-                    {(activeTab === 'animali' || activeTab === 'scuderia') && (
+                    {(activeTab === 'animali' || activeTab === 'adozione-distanza' || activeTab === 'scuderia') && (
                       <>
                         <th className="px-8 py-5 text-xs font-black uppercase text-slate-typography/40 tracking-widest">Nome</th>
                         <th className="px-8 py-5 text-xs font-black uppercase text-slate-typography/40 tracking-widest">
-                          {activeTab === 'animali' ? 'Razza' : 'Specie/Razza'}
+                          {activeTab === 'scuderia' ? 'Specie/Razza' : 'Razza'}
                         </th>
                         {activeTab === 'scuderia' && (
                           <th className="px-8 py-5 text-xs font-black uppercase text-slate-typography/40 tracking-widest">Stato</th>
@@ -619,7 +640,7 @@ export default function AdminDashboard() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-stone-50">
-                  {(activeTab === 'animali' || activeTab === 'scuderia') && animals.map(a => (
+                  {(activeTab === 'animali' || activeTab === 'adozione-distanza' || activeTab === 'scuderia') && animals.map(a => (
                     <tr key={a.id} className="hover:bg-soft-gray/30 transition-colors">
                       <td className="px-8 py-6">
                         <div className="flex items-center gap-4">
@@ -628,7 +649,7 @@ export default function AdminDashboard() {
                         </div>
                       </td>
                       <td className="px-8 py-6 text-slate-typography/60 font-medium">
-                        {activeTab === 'animali' ? (a.breed || '—') : `${a.species} - ${a.breed}`}
+                        {activeTab === 'scuderia' ? `${a.species} - ${a.breed}` : (a.breed || '—')}
                       </td>
                       {activeTab === 'scuderia' && (
                         <td className="px-8 py-6">
@@ -724,7 +745,7 @@ export default function AdminDashboard() {
               </table>
             </div>
             
-            {(((activeTab === 'animali' || activeTab === 'scuderia') && animals.length === 0) || 
+            {(((activeTab === 'animali' || activeTab === 'adozione-distanza' || activeTab === 'scuderia') && animals.length === 0) ||
               (activeTab === 'contatti' && contacts.length === 0) ||
               (activeTab === 'prodotti' && products.length === 0) ||
               (activeTab === 'eventi' && events.length === 0) ||
@@ -758,7 +779,7 @@ export default function AdminDashboard() {
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-4">
-              {(formType === 'animali' || formType === 'scuderia') && (
+              {(formType === 'animali' || formType === 'adozione-distanza' || formType === 'scuderia') && (
                 <>
                   <input
                     className="w-full border rounded-xl px-4 py-3"
@@ -786,7 +807,7 @@ export default function AdminDashboard() {
                     value={animalForm.breed}
                     onChange={(e) => setAnimalForm((p) => ({ ...p, breed: e.target.value }))}
                   />
-                  {formType === 'animali' && (
+                  {(formType === 'animali' || formType === 'adozione-distanza') && (
                     <input
                       className="w-full border rounded-xl px-4 py-3"
                       placeholder="Taglia"

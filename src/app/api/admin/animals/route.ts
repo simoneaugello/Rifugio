@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { checkAdminAuth } from '@/lib/adminAuth';
 import { saveOptimizedImage } from '@/lib/imageUpload';
 import { supabase } from '@/lib/supabaseAdmin';
+import { DISTANCE_ADOPTION_STATUS, isDistanceAdoptionAnimal } from '@/lib/animalGroups';
 
 const ALLOWED_SPECIES = new Set(['Cane', 'Gatto', 'Cavallo', 'Asino']);
 
@@ -41,12 +42,22 @@ export async function GET(request: NextRequest) {
     const group = searchParams.get('group');
 
     let query = supabase.from('animals').select('*').order('created_at', { ascending: false });
-    if (group === 'animali') query = query.in('species', ['Cane', 'Gatto']);
-    if (group === 'scuderia') query = query.in('species', ['Cavallo', 'Asino']);
+    if (group === 'distanza') {
+      query = query.eq('status', DISTANCE_ADOPTION_STATUS).eq('species', 'Cane');
+    } else if (group === 'animali') {
+      query = query.in('species', ['Cane', 'Gatto']);
+    } else if (group === 'scuderia') {
+      query = query.in('species', ['Cavallo', 'Asino']);
+    }
     const { data: rows, error } = await query;
     if (error) throw error;
 
-    const ids = (rows || []).map((r) => r.id);
+    const filteredRows =
+      group === 'animali'
+        ? (rows || []).filter((r) => !isDistanceAdoptionAnimal(r))
+        : rows || [];
+
+    const ids = filteredRows.map((r) => r.id);
     const { data: mediaRows, error: mediaError } = ids.length
       ? await supabase
           .from('media')
@@ -64,7 +75,7 @@ export async function GET(request: NextRequest) {
       mediaByAnimal.set(m.animal_id, current);
     });
 
-    const animals = (rows || []).map((r) => ({
+    const animals = filteredRows.map((r) => ({
       ...r,
       sterilized: !!r.sterilized,
       health_booklet: !!r.health_booklet,

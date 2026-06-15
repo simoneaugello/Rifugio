@@ -1,5 +1,6 @@
 import React from 'react';
 import { Euro, Package, HeartHandshake } from 'lucide-react';
+import { DistanceAdoptionSection } from '@/components/aiutarci/DistanceAdoptionSection';
 
 export const metadata = {
   title: 'Come Aiutarci — Il Vagabondo',
@@ -33,31 +34,17 @@ export default function AiutarciPage() {
       </section>
 
       {/* Distance Adoption Section */}
-      <section className="bg-white py-20 px-4 border-b border-gray-100">
-        <div className="max-w-4xl mx-auto text-center">
-          <p className="text-primary font-bold text-sm tracking-widest uppercase mb-3">Sostegno Continuativo</p>
-          <h2 className="text-4xl font-extrabold text-slate-800 mb-6 font-serif">Adozione a Distanza</h2>
-          <p className="text-gray-600 text-lg leading-relaxed mb-10 max-w-2xl mx-auto">
-            Non puoi portare a casa un animale ma vuoi comunque cambiargli la vita? Con l'adozione a distanza potrai provvedere alle sue spese e venirlo a trovare quando vuoi.
-          </p>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-2xl mx-auto mb-10">
-            <div className="bg-soft-gray rounded-3xl p-8 border border-gray-100 transition-all hover:shadow-md">
-              <h3 className="text-2xl font-bold text-slate-800 mb-2 font-serif">Cani</h3>
-              <p className="text-primary font-extrabold text-xl mb-3">Con un piccolo aiuto</p>
-              <p className="text-gray-500 text-sm">Contribuisci al cibo e alle cure veterinarie base di un cane del rifugio.</p>
-            </div>
-            <div className="bg-soft-gray rounded-3xl p-8 border border-gray-100 transition-all hover:shadow-md">
-              <h3 className="text-2xl font-bold text-slate-800 mb-2 font-serif">Equini</h3>
-              <p className="text-primary font-extrabold text-xl mb-3">Con un piccolo aiuto</p>
-              <p className="text-gray-500 text-sm">Aiutaci a sostenere la dieta speciale e le cure necessarie per cavalli e asini.</p>
-            </div>
+      <section id="adozione-distanza" className="bg-white py-20 px-4 border-b border-gray-100 scroll-mt-24">
+        <div className="max-w-7xl mx-auto">
+          <div className="text-center mb-12">
+            <p className="text-primary font-bold text-sm tracking-widest uppercase mb-3">Sostegno Continuativo</p>
+            <h2 className="text-4xl font-extrabold text-slate-800 mb-6 font-serif">Adozione a Distanza</h2>
+            <p className="text-gray-600 text-lg leading-relaxed max-w-2xl mx-auto">
+              Non puoi portare a casa un animale ma vuoi comunque cambiargli la vita? Con l&apos;adozione a distanza potrai provvedere alle sue spese e venirlo a trovare quando vuoi.
+            </p>
           </div>
-          <a
-            href="/contatti?tipo=adozione-distanza"
-            className="inline-block bg-primary text-white font-bold px-10 py-4 rounded-2xl text-lg hover:bg-primary-hover transition-all shadow-md active:scale-95"
-          >
-            Richiedi Adozione a Distanza
-          </a>
+
+          <DistanceAdoptionSection />
         </div>
       </section>
 

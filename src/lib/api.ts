@@ -22,7 +22,7 @@ export interface Animal {
   // Admin only
   past_history?: string;
 }
-export type AnimalGroup = 'animali' | 'scuderia';
+export type AnimalGroup = 'animali' | 'scuderia' | 'distanza';
 
 export interface ContactRequest {
   id: number;
