@@ -79,6 +79,7 @@ function AnimalDetailModal({ animal, onClose }: { animal: Animal; onClose: () =>
 
   const infoRows: { label: string; value: string }[] = [
     { label: 'Razza', value: animal.breed || '—' },
+    { label: 'Taglia', value: animal.size || '—' },
     { label: 'Età', value: ageLabel || '—' },
     { label: 'Sesso', value: animal.sex || '—' },
     { label: 'Sterilizzato', value: boolLabel(animal.sterilized) },
@@ -332,6 +333,11 @@ function AnimalCard({ animal, onOpen }: { animal: Animal; onOpen: () => void }) 
           {animal.breed && (
             <span className="text-[12px] bg-soft-gray text-slate-typography/60 px-3 py-1 rounded-full font-bold uppercase transition-colors group-hover:bg-primary/10 group-hover:text-primary">
               {animal.breed}
+            </span>
+          )}
+          {animal.size && (
+            <span className="text-[12px] bg-soft-gray text-slate-typography/60 px-3 py-1 rounded-full font-bold uppercase">
+              {animal.size}
             </span>
           )}
           <span className="text-[12px] bg-soft-gray text-slate-typography/60 px-3 py-1 rounded-full font-bold uppercase">
