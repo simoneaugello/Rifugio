@@ -161,6 +161,7 @@ export default function AdminDashboard() {
     diet: '',
     past_history: '',
     status: 'Disponibile',
+    size: '',
   });
   const [productForm, setProductForm] = useState({
     name: '',
@@ -237,6 +238,7 @@ export default function AdminDashboard() {
       diet: '',
       past_history: '',
       status: 'Disponibile',
+      size: '',
     });
     setProductForm({ name: '', description: '' });
     setEventForm({
@@ -368,6 +370,7 @@ export default function AdminDashboard() {
         diet: a.diet || '',
         past_history: a.past_history || '',
         status: a.status || 'Disponibile',
+        size: a.size || '',
       });
       setAnimalExistingImages(a.images || []);
       setAnimalRemovedImages([]);
@@ -783,6 +786,14 @@ export default function AdminDashboard() {
                     value={animalForm.breed}
                     onChange={(e) => setAnimalForm((p) => ({ ...p, breed: e.target.value }))}
                   />
+                  {formType === 'animali' && (
+                    <input
+                      className="w-full border rounded-xl px-4 py-3"
+                      placeholder="Taglia"
+                      value={animalForm.size}
+                      onChange={(e) => setAnimalForm((p) => ({ ...p, size: e.target.value }))}
+                    />
+                  )}
                   <select
                     className="w-full border rounded-xl px-4 py-3 bg-white"
                     value={animalForm.sex}
