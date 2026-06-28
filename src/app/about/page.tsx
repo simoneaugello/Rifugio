@@ -40,57 +40,77 @@ export default function AboutPage() {
   return (
     <main className="min-h-screen bg-soft-gray">
 
-      {/* Hero – Core Business */}
-      <section className="bg-primary text-white pt-14 pb-12 px-4">
-        <div className="max-w-5xl mx-auto text-center">
-          <p className="text-white/60 font-bold text-xs tracking-widest uppercase mb-4">Chi Siamo</p>
-          <h1 className="text-4xl md:text-5xl font-extrabold font-serif mb-3 leading-snug">
+      {/* Header — stile progetti */}
+      <section className="relative pt-24 pb-10 overflow-hidden bg-white border-b border-stone-100">
+        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-7xl h-full opacity-10 pointer-events-none">
+          <div className="absolute right-0 top-20 w-96 h-96 bg-primary rounded-full blur-[100px]" />
+          <div className="absolute left-0 bottom-0 w-80 h-80 bg-indigo-200 rounded-full blur-[100px]" />
+        </div>
+
+        <div className="relative z-10 max-w-7xl mx-auto px-4 text-center">
+          <div className="inline-flex items-center gap-2 bg-primary/5 text-primary text-[10px] font-black uppercase px-4 py-1.5 rounded-full mb-4 border border-primary/10 tracking-[0.2em]">
+            Chi Siamo
+          </div>
+          <h1 className="text-4xl md:text-5xl font-black text-slate-typography mb-3 font-serif tracking-tight">
             La Casa del Cane Vagabondo
           </h1>
-          <p className="text-white/70 text-lg mb-10 max-w-xl mx-auto">
-            Da Barbania, nel cuore del Canavese, ci prendiamo cura di chi non ha voce.
+          <p className="text-base text-slate-typography/60 max-w-2xl mx-auto leading-relaxed">
+            Da Barbania, nel cuore del Canavese, ci prendiamo cura di chi non ha voce. Dal 1996 accogliamo cani, gatti ed equini con amore, pazienza e dedizione.
           </p>
+        </div>
+      </section>
 
-          {/* Service cards */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-3xl mx-auto">
+      <div className="max-w-7xl mx-auto px-4 py-12 -mt-2">
+        {/* Servizi */}
+        <section className="mb-16">
+          <div className="flex items-center gap-4 mb-10">
+            <h2 className="text-2xl font-bold text-slate-typography font-serif">Cosa facciamo</h2>
+            <div className="h-px bg-stone-200 flex-grow" />
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             {services.map(s => (
               <Link
                 key={s.title}
                 href={s.href}
-                className="group bg-white/10 border border-white/20 hover:bg-white/20 rounded-2xl p-6 text-left transition-all duration-200 hover:shadow-lg hover:-translate-y-0.5"
+                className="group bg-white rounded-3xl p-6 border border-stone-100 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-200"
               >
-                <div className="w-10 h-10 bg-white/20 rounded-xl flex items-center justify-center mb-4">
-                  <s.icon size={20} className="text-white" />
+                <div className="w-10 h-10 bg-primary/10 rounded-xl flex items-center justify-center mb-4">
+                  <s.icon size={20} className="text-primary" />
                 </div>
-                <p className="text-white font-bold text-lg mb-1">{s.title}</p>
-                <p className="text-white/65 text-sm leading-relaxed">{s.desc}</p>
-                <div className="mt-4 flex items-center gap-1 text-xs font-semibold text-white/50 group-hover:text-white/80 transition-colors">
+                <p className="text-slate-typography font-bold text-lg mb-1 font-serif">{s.title}</p>
+                <p className="text-slate-typography/60 text-sm leading-relaxed">{s.desc}</p>
+                <div className="mt-4 flex items-center gap-1 text-xs font-semibold text-primary/60 group-hover:text-primary transition-colors">
                   Scopri <ArrowRight size={13} className="group-hover:translate-x-1 transition-transform" />
                 </div>
               </Link>
             ))}
           </div>
-        </div>
-      </section>
+        </section>
 
-      <section className="py-20 bg-white">
-        <div className="max-w-7xl mx-auto px-4">
+        {/* Foto */}
+        <section>
+          <div className="flex items-center gap-4 mb-10">
+            <h2 className="text-2xl font-bold text-slate-typography font-serif">Il nostro rifugio</h2>
+            <div className="h-px bg-stone-200 flex-grow" />
+          </div>
+
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            <div className="aspect-square rounded-3xl overflow-hidden">
-              <img src="/img/about/d4s_82001.jpg" alt="Rifugio photo 1" className="w-full h-full object-cover hover:scale-110 transition-transform duration-700" />
+            <div className="aspect-square rounded-3xl overflow-hidden border border-stone-100 bg-white shadow-sm">
+              <img src="/img/about/d4s_82001.jpg" alt="Rifugio" className="w-full h-full object-cover hover:scale-105 transition-transform duration-500" />
             </div>
-            <div className="aspect-square rounded-3xl overflow-hidden mt-8">
-              <img src="/img/about/Foto_chi_siamo.jpeg" alt="Rifugio photo 2" className="w-full h-full object-cover hover:scale-110 transition-transform duration-700" />
+            <div className="aspect-square rounded-3xl overflow-hidden border border-stone-100 bg-white shadow-sm">
+              <img src="/img/about/Foto_chi_siamo.jpeg" alt="Volontari e animali" className="w-full h-full object-cover hover:scale-105 transition-transform duration-500" />
             </div>
-            <div className="aspect-square rounded-3xl overflow-hidden">
-              <img src="/img/about/photo-2024-06-16-17-00-27.jpg" alt="Rifugio photo 3" className="w-full h-full object-cover hover:scale-110 transition-transform duration-700" />
+            <div className="aspect-square rounded-3xl overflow-hidden border border-stone-100 bg-white shadow-sm">
+              <img src="/img/about/photo-2024-06-16-17-00-27.jpg" alt="Spazi verdi" className="w-full h-full object-cover hover:scale-105 transition-transform duration-500" />
             </div>
-            <div className="aspect-square rounded-3xl overflow-hidden mt-8">
-              <img src="/img/about/photo-2024-06-16-18-41-04-1.jpg" alt="Rifugio photo 4" className="w-full h-full object-cover hover:scale-110 transition-transform duration-700" />
+            <div className="aspect-square rounded-3xl overflow-hidden border border-stone-100 bg-white shadow-sm">
+              <img src="/img/about/photo-2024-06-16-18-41-04-1.jpg" alt="Ospiti del rifugio" className="w-full h-full object-cover hover:scale-105 transition-transform duration-500" />
             </div>
           </div>
-        </div>
-      </section>
+        </section>
+      </div>
 
       {/* Team */}
       <section className="bg-soft-gray py-20 px-4 border-t border-gray-100">
