@@ -10,29 +10,29 @@ export default function Footer() {
   return (
     <footer className="bg-slate-800 border-t border-slate-900 text-white">
       {/* Top Tier: Partners / Support */}
-      <div className="border-b border-white/10 py-12">
+      <div className="border-b border-white/10 py-10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <p className="text-center text-sm font-bold opacity-50 uppercase tracking-widest mb-8">Hanno fiducia in noi</p>
-          <div className="flex flex-wrap items-center justify-center gap-12 opacity-100">
+          <div className="flex flex-wrap items-center justify-center gap-8 md:gap-10">
             <a href="https://www.mondobestia.it/" target="_blank" rel="noopener noreferrer" aria-label="Apri sito Mondo Bestia">
               <img
                 src="/img/global/mondo_bestia.png"
                 alt="Mondo Bestia"
-                className="h-35 w-auto object-contain"
+                className="h-14 sm:h-16 w-auto max-w-[160px] object-contain opacity-90 hover:opacity-100 transition-opacity"
               />
             </a>
             <a href="https://lagraria-to.it/" target="_blank" rel="noopener noreferrer" aria-label="Apri sito L'Agraria">
               <img
                 src="/img/global/lagraria.png"
                 alt="Lagraria"
-                className="h-35 w-auto object-contain"
+                className="h-14 sm:h-16 w-auto max-w-[160px] object-contain opacity-90 hover:opacity-100 transition-opacity"
               />
             </a>
             <a href="https://www.ilpelosauro.it/" target="_blank" rel="noopener noreferrer" aria-label="Apri sito Il Pelosauro">
               <img
                 src="/img/global/ilpelosauro-logo-e1448052895627-IlPelosauro.jpg.jpeg"
                 alt="Il Pelosauro"
-                className="h-35 w-auto object-contain"
+                className="h-14 sm:h-16 w-auto max-w-[160px] object-contain opacity-90 hover:opacity-100 transition-opacity"
               />
             </a>
           </div>
@@ -49,7 +49,7 @@ export default function Footer() {
                 <img
                   src="/img/global/logo.png"
                   alt="Il Vagabondo"
-                  className="h-20 w-auto object-contain"
+                  className="h-28 sm:h-32 w-auto object-contain"
                 />
               </Link>
               <p className="text-white/70 leading-relaxed mb-8">

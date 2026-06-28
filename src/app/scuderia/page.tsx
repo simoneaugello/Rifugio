@@ -164,7 +164,7 @@ export default function ScuderiaPage() {
                 Questo vi darà la possibilità di venire presso il nostro centro e occuparvi del vostro animale adottato spazzolandolo, accudendolo, portandolo a passeggio.
               </p>
             </div>
-            <a href="/aiutarci#adozione-distanza" className="inline-block bg-white text-primary border-2 border-primary/20 font-bold px-8 py-4 rounded-2xl hover:bg-primary/5 transition-colors shadow-sm">
+            <a href="#adozione-distanza" className="inline-block bg-white text-primary border-2 border-primary/20 font-bold px-8 py-4 rounded-2xl hover:bg-primary/5 transition-colors shadow-sm">
               Richiedi Adozione a Distanza
             </a>
           </div>
@@ -175,8 +175,8 @@ export default function ScuderiaPage() {
 
       </section>
 
-      {/* Grid title */}
-      <div className="bg-white border-t border-gray-100 pt-20">
+      {/* Grid title + lista equini adozione a distanza */}
+      <div id="adozione-distanza" className="bg-white border-t border-gray-100 pt-20 scroll-mt-24">
         <section className="max-w-6xl mx-auto px-4 pb-12">
           <h2 className="text-4xl font-extrabold text-center text-slate-800 font-serif mb-4">I Nostri Ospiti</h2>
           <p className="text-center text-gray-500 max-w-2xl mx-auto text-lg">Gli equini attualmente presenti in struttura e disponibili per adozione a distanza</p>
