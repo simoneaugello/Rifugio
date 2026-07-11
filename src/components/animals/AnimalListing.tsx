@@ -132,14 +132,14 @@ function AnimalDetailModal({
 
   const modal = (
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-6 bg-black/60"
+      className="fixed inset-0 z-[100] flex items-center justify-center p-0 sm:p-6 bg-black/60 max-lg:items-stretch"
       role="dialog"
       aria-modal="true"
       aria-label={`Scheda di ${animal.name}`}
       onClick={onClose}
     >
       <div
-        className="relative w-full max-w-6xl max-h-[92vh] bg-white rounded-[2rem] sm:rounded-[2.5rem] shadow-2xl overflow-hidden flex flex-col lg:flex-row"
+        className="relative w-full max-w-6xl max-h-[92vh] max-lg:h-[100dvh] max-lg:max-h-[100dvh] bg-white rounded-none sm:rounded-[2rem] lg:rounded-[2.5rem] shadow-2xl overflow-hidden flex flex-col lg:flex-row"
         onClick={(e) => e.stopPropagation()}
       >
         <button
@@ -151,7 +151,7 @@ function AnimalDetailModal({
           <X size={20} />
         </button>
 
-        <div className="lg:w-[44%] flex flex-col min-h-0 border-b lg:border-b-0 lg:border-r border-stone-100">
+        <div className="order-2 lg:order-none lg:w-[44%] flex flex-col min-h-0 max-lg:flex-[2] max-lg:overflow-hidden border-b lg:border-b-0 lg:border-r border-stone-100">
           <div className="flex-1 overflow-y-auto p-6 sm:p-8">
             <div className="flex items-start justify-between gap-4 mb-6 pr-10 lg:pr-0">
               <div>
@@ -193,7 +193,7 @@ function AnimalDetailModal({
           </div>
         </div>
 
-        <div className="lg:w-[56%] flex flex-col bg-stone-100 min-h-[280px] lg:min-h-0 lg:max-h-[92vh] overflow-hidden">
+        <div className="order-1 lg:order-none lg:w-[56%] flex flex-col bg-stone-100 min-h-0 max-lg:flex-[3] lg:max-h-[92vh] overflow-hidden">
           <div className="hidden lg:flex items-center justify-end p-4 pb-0 shrink-0">
             <button
               type="button"
@@ -207,17 +207,17 @@ function AnimalDetailModal({
 
           <div
             className={cn(
-              'relative flex flex-1 min-h-0 items-center justify-center overflow-hidden px-4 sm:px-6',
+              'relative flex flex-1 min-h-0 items-center justify-center px-4 sm:px-6',
               normalizedImages.length > 1 ? 'pt-3 pb-2' : 'py-6'
             )}
           >
             {normalizedImages.length > 0 ? (
               <>
-                <div className="flex h-full w-full items-center justify-center">
+                <div className="flex h-full w-full min-h-0 items-center justify-center">
                   <img
                     src={normalizedImages[currentImg]}
                     alt={`${animal.name} — foto ${currentImg + 1}`}
-                    className="max-h-full max-w-full w-auto h-auto object-contain"
+                    className="h-full w-full object-contain"
                   />
                 </div>
                 {normalizedImages.length > 1 && (
