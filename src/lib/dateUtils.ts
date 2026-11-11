@@ -13,7 +13,10 @@ export const calculateAge = (birthDate: string | null | undefined): string | nul
   }
   
   if (years >= 1) {
-    return `${years} ${years === 1 ? 'anno' : 'anni'}`;
+    const yearLabel = years === 1 ? '1 anno' : `${years} anni`;
+    if (months <= 0) return yearLabel;
+    const monthLabel = months === 1 ? '1 mese' : `${months} mesi`;
+    return `${yearLabel} e ${monthLabel}`;
   } else if (months >= 1) {
     return `${months} ${months === 1 ? 'mese' : 'mesi'}`;
   } else {

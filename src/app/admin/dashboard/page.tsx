@@ -216,12 +216,14 @@ export default function AdminDashboard() {
       months += 12;
     }
     if (years <= 0) {
-      const totalMonths = Math.max(0, (now.getFullYear() - birth.getFullYear()) * 12 + (now.getMonth() - birth.getMonth()));
-      if (totalMonths <= 1) return 'Cucciolo';
-      return `${totalMonths} mesi`;
+      if (months <= 0) return 'Cucciolo';
+      if (months === 1) return '1 mese';
+      return `${months} mesi`;
     }
-    if (years === 1) return '1 anno';
-    return `${years} anni`;
+    const yearLabel = years === 1 ? '1 anno' : `${years} anni`;
+    if (months <= 0) return yearLabel;
+    const monthLabel = months === 1 ? '1 mese' : `${months} mesi`;
+    return `${yearLabel} e ${monthLabel}`;
   };
 
   const resetForms = () => {

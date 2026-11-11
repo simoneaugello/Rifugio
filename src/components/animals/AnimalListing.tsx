@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import Link from 'next/link';
 import { fetchAnimals, type Animal, type AnimalGroup } from '@/lib/api';
@@ -51,12 +51,14 @@ const calculateAgeLabel = (birthDate?: string | null, fallbackAge?: string): str
         months += 12;
       }
       if (years <= 0) {
-        const totalMonths = Math.max(0, (now.getFullYear() - birth.getFullYear()) * 12 + (now.getMonth() - birth.getMonth()));
-        if (totalMonths <= 1) return 'Cucciolo';
-        return `${totalMonths} mesi`;
+        if (months <= 0) return 'Cucciolo';
+        if (months === 1) return '1 mese';
+        return `${months} mesi`;
       }
-      if (years === 1) return '1 anno';
-      return `${years} anni`;
+      const yearLabel = years === 1 ? '1 anno' : `${years} anni`;
+      if (months <= 0) return yearLabel;
+      const monthLabel = months === 1 ? '1 mese' : `${months} mesi`;
+      return `${yearLabel} e ${monthLabel}`;
     }
   }
   return fallbackAge || '';
@@ -281,6 +283,85 @@ function AnimalDetailModal({
   return createPortal(modal, document.body);
 }
 
+const DESCRIPTION_PREVIEW_LINES = 3;
+
+function DescriptionPreview({ text }: { text: string }) {
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const textRef = useRef<HTMLParagraphElement>(null);
+  const normalized = text.replace(/\s+/g, ' ').trim();
+  const [preview, setPreview] = useState(normalized);
+
+  useLayoutEffect(() => {
+    const wrap = wrapRef.current;
+    const el = textRef.current;
+    if (!wrap || !el) return;
+
+    const apply = () => {
+      const words = normalized.split(' ').filter(Boolean);
+      const lineHeight = parseFloat(getComputedStyle(el).lineHeight);
+      if (!words.length || !Number.isFinite(lineHeight) || lineHeight <= 0) {
+        el.textContent = normalized;
+        setPreview((current) => (current === normalized ? current : normalized));
+        return;
+      }
+
+      const maxHeight = lineHeight * DESCRIPTION_PREVIEW_LINES + 0.5;
+      const fits = (value: string) => {
+        el.textContent = value;
+        return el.scrollHeight <= maxHeight;
+      };
+
+      let next = normalized;
+      if (!fits(normalized)) {
+        let low = 1;
+        let high = words.length - 1;
+        let best = 1;
+        while (low <= high) {
+          const mid = Math.floor((low + high) / 2);
+          if (fits(words.slice(0, mid).join(' '))) {
+            best = mid;
+            low = mid + 1;
+          } else {
+            high = mid - 1;
+          }
+        }
+        next = words.slice(0, best).join(' ');
+      }
+
+      el.textContent = next;
+      setPreview((current) => (current === next ? current : next));
+    };
+
+    apply();
+    let lastWidth = wrap.clientWidth;
+    const observer = new ResizeObserver(() => {
+      const width = wrap.clientWidth;
+      if (width === lastWidth) return;
+      lastWidth = width;
+      apply();
+    });
+    observer.observe(wrap);
+
+    let cancelled = false;
+    document.fonts?.ready.then(() => {
+      if (!cancelled) apply();
+    });
+
+    return () => {
+      cancelled = true;
+      observer.disconnect();
+    };
+  }, [normalized]);
+
+  return (
+    <div ref={wrapRef} className="mb-4 flex-grow">
+      <p ref={textRef} className="text-slate-typography/60 text-sm leading-relaxed">
+        {preview}
+      </p>
+    </div>
+  );
+}
+
 function AnimalCard({ animal, onOpen }: { animal: Animal; onOpen: () => void }) {
   const [currentImg, setCurrentImg] = useState(0);
   const normalizedImages = getNormalizedImages(animal);
@@ -359,14 +440,14 @@ function AnimalCard({ animal, onOpen }: { animal: Animal; onOpen: () => void }) 
       </div>
 
       <div className="p-8 flex flex-col flex-grow">
-        <div className="flex justify-between items-start mb-4">
-          <h3 className="text-2xl font-bold text-slate-typography font-serif">{animal.name}</h3>
-          <span className="text-primary font-bold text-sm bg-primary/5 px-3 py-1 rounded-lg">
+        <div className="flex justify-between items-center gap-3 mb-4 min-h-8">
+          <h3 className="text-2xl font-bold text-slate-typography font-serif leading-none">{animal.name}</h3>
+          <span className="shrink-0 whitespace-nowrap text-primary font-bold text-sm bg-primary/5 px-3 py-1 rounded-lg">
             {calculateAgeLabel(animal.birth_date, animal.age)}
           </span>
         </div>
 
-        <div className="flex flex-wrap gap-2 mb-6">
+        <div className="flex flex-wrap content-start gap-2 mb-6 min-h-[3.75rem]">
           {animal.breed && (
             <span className="text-[12px] bg-soft-gray text-slate-typography/60 px-3 py-1 rounded-full font-bold uppercase transition-colors group-hover:bg-primary/10 group-hover:text-primary">
               {animal.breed}
@@ -382,9 +463,7 @@ function AnimalCard({ animal, onOpen }: { animal: Animal; onOpen: () => void }) 
           </span>
         </div>
 
-        <p className="text-slate-typography/60 text-sm mb-4 line-clamp-2 leading-relaxed flex-grow">
-          {animal.health_issues || 'Descrizione in aggiornamento...'}
-        </p>
+        <DescriptionPreview text={animal.health_issues?.trim() || 'Descrizione in aggiornamento...'} />
         <p className="text-primary text-xs font-bold uppercase tracking-wide">Clicca per vedere la scheda completa</p>
       </div>
     </article>
