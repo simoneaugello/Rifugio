@@ -28,13 +28,6 @@ export default function Footer() {
                 className="h-14 sm:h-16 w-auto max-w-[160px] object-contain opacity-90 hover:opacity-100 transition-opacity"
               />
             </a>
-            <a href="https://www.ilpelosauro.it/" target="_blank" rel="noopener noreferrer" aria-label="Apri sito Il Pelosauro">
-              <img
-                src="/img/global/ilpelosauro-logo-e1448052895627-IlPelosauro.jpg.jpeg"
-                alt="Il Pelosauro"
-                className="h-14 sm:h-16 w-auto max-w-[160px] object-contain opacity-90 hover:opacity-100 transition-opacity"
-              />
-            </a>
           </div>
         </div>
       </div>
