@@ -38,7 +38,13 @@ function HorseCard({ animal }: { animal: Animal }) {
     <div className="group bg-white rounded-3xl overflow-hidden border border-stone-200 shadow-sm hover:shadow-md active:scale-[0.98] transition-all duration-300">
       <div className="relative h-64 bg-stone-100 overflow-hidden">
         {imgSrc ? (
-          <img src={imgSrc} alt={animal.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+          <img
+            src={imgSrc}
+            alt={animal.name}
+            loading="lazy"
+            decoding="async"
+            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+          />
         ) : (
           <div className="w-full h-full flex items-center justify-center text-7xl bg-stone-50 text-stone-300 font-serif">E</div>
         )}
