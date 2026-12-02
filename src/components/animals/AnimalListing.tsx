@@ -216,10 +216,11 @@ function AnimalDetailModal({
             {normalizedImages.length > 0 ? (
               <>
                 <div className="flex h-full w-full min-h-0 items-center justify-center">
-                  <img
+                    <img
                     src={normalizedImages[currentImg]}
                     alt={`${animal.name} — foto ${currentImg + 1}`}
                     className="h-full w-full object-contain"
+                    decoding="async"
                   />
                 </div>
                 {normalizedImages.length > 1 && (
@@ -268,7 +269,7 @@ function AnimalDetailModal({
                     )}
                     aria-label={`Mostra foto ${i + 1}`}
                   >
-                    <img src={src} alt="" className="w-full h-full object-cover" />
+                    <img src={src} alt="" loading="lazy" decoding="async" className="w-full h-full object-cover" />
                   </button>
                 ))}
               </div>
@@ -362,23 +363,18 @@ function DescriptionPreview({ text }: { text: string }) {
   );
 }
 
-function AnimalCard({ animal, onOpen }: { animal: Animal; onOpen: () => void }) {
-  const [currentImg, setCurrentImg] = useState(0);
-  const normalizedImages = getNormalizedImages(animal);
+const EAGER_CARD_IMAGES = 4;
 
-  const next = (e: React.MouseEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    if (normalizedImages.length <= 1) return;
-    setCurrentImg((prev) => (prev + 1) % normalizedImages.length);
-  };
-
-  const prev = (e: React.MouseEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    if (normalizedImages.length <= 1) return;
-    setCurrentImg((prev) => (prev - 1 + normalizedImages.length) % normalizedImages.length);
-  };
+function AnimalCard({
+  animal,
+  onOpen,
+  eagerImage,
+}: {
+  animal: Animal;
+  onOpen: () => void;
+  eagerImage: boolean;
+}) {
+  const coverImage = getNormalizedImages(animal)[0];
 
   return (
     <article
@@ -394,48 +390,19 @@ function AnimalCard({ animal, onOpen }: { animal: Animal; onOpen: () => void }) 
       className="group bg-white rounded-[2.5rem] overflow-hidden border border-stone-200 shadow-sm hover:shadow-xl transition-all duration-500 flex flex-col h-full cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
       aria-label={`Apri scheda di ${animal.name}`}
     >
-      <div className="relative h-72 overflow-hidden bg-stone-100 pointer-events-none">
-        {normalizedImages.length > 0 ? (
+      <div className="relative h-72 overflow-hidden bg-stone-100">
+        {coverImage ? (
           <img
-            src={normalizedImages[currentImg]}
+            src={coverImage}
             alt={animal.name}
+            loading={eagerImage ? 'eager' : 'lazy'}
+            decoding="async"
             className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
           />
         ) : (
           <div className="w-full h-full flex items-center justify-center text-stone-300">
             {animal.species === 'Cane' ? <Dog size={64} /> : animal.species === 'Gatto' ? <Cat size={64} /> : <Star size={64} />}
           </div>
-        )}
-        {normalizedImages.length > 1 && (
-          <>
-            <button
-              type="button"
-              onClick={prev}
-              className="absolute left-3 top-1/2 -translate-y-1/2 z-10 w-9 h-9 bg-white/85 rounded-full flex items-center justify-center text-slate-typography shadow-sm opacity-0 group-hover:opacity-100 transition-opacity hover:bg-white pointer-events-auto"
-              aria-label="Anteprima foto precedente"
-            >
-              <ChevronLeft size={18} />
-            </button>
-            <button
-              type="button"
-              onClick={next}
-              className="absolute right-3 top-1/2 -translate-y-1/2 z-10 w-9 h-9 bg-white/85 rounded-full flex items-center justify-center text-slate-typography shadow-sm opacity-0 group-hover:opacity-100 transition-opacity hover:bg-white pointer-events-auto"
-              aria-label="Anteprima foto successiva"
-            >
-              <ChevronRight size={18} />
-            </button>
-            <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-1.5">
-              {normalizedImages.map((_, i) => (
-                <div
-                  key={i}
-                  className={cn(
-                    'h-1.5 rounded-full transition-all',
-                    i === currentImg ? 'w-4 bg-primary' : 'w-1.5 bg-white/80'
-                  )}
-                />
-              ))}
-            </div>
-          </>
         )}
       </div>
 
@@ -612,8 +579,13 @@ export function AnimalListing({ variant, embedded = false, title, subtitle }: An
         </div>
       ) : filteredAnimals.length > 0 ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10">
-          {filteredAnimals.map((animal) => (
-            <AnimalCard key={animal.id} animal={animal} onOpen={() => setSelectedAnimal(animal)} />
+          {filteredAnimals.map((animal, index) => (
+            <AnimalCard
+              key={animal.id}
+              animal={animal}
+              eagerImage={index < EAGER_CARD_IMAGES}
+              onOpen={() => setSelectedAnimal(animal)}
+            />
           ))}
         </div>
       ) : (

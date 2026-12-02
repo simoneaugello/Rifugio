@@ -2,9 +2,11 @@ import imageCompression from 'browser-image-compression';
 
 export const compressImage = async (file: File): Promise<File> => {
   const options = {
-    maxSizeMB: 0.3,
-    maxWidthOrHeight: 1024,
+    maxSizeMB: 0.15,
+    maxWidthOrHeight: 1200,
+    fileType: 'image/webp' as const,
     useWebWorker: true,
+    initialQuality: 0.75,
   };
 
   try {

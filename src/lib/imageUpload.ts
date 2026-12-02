@@ -58,15 +58,32 @@ export async function deleteUploadedFile(url: string): Promise<void> {
   }
 }
 
+const MAX_WIDTH = 1200;
+const TARGET_BYTES = 150 * 1024;
+const MIN_WEBP_QUALITY = 35;
+
+/** WebP, max width 1200px, aiming at about 150 KB. */
+async function compressToWebp(inputBuffer: Buffer): Promise<Buffer> {
+  const resized = await sharp(inputBuffer)
+    .rotate()
+    .resize({ width: MAX_WIDTH, withoutEnlargement: true, fit: 'inside' })
+    .toBuffer();
+
+  let quality = 72;
+  let output = await sharp(resized).webp({ quality, effort: 4 }).toBuffer();
+
+  while (output.length > TARGET_BYTES && quality > MIN_WEBP_QUALITY) {
+    quality -= 6;
+    output = await sharp(resized).webp({ quality, effort: 4 }).toBuffer();
+  }
+
+  return output;
+}
+
 export async function saveOptimizedImage(file: File): Promise<string> {
   const bytes = await file.arrayBuffer();
   const inputBuffer = Buffer.from(bytes);
-
-  const optimizedBuffer = await sharp(inputBuffer)
-    .rotate()
-    .resize(1600, 1600, { fit: 'inside', withoutEnlargement: true })
-    .webp({ quality: 78, effort: 4 })
-    .toBuffer();
+  const optimizedBuffer = await compressToWebp(inputBuffer);
 
   const unique = `${Date.now()}-${randomUUID()}.webp`;
 
@@ -82,6 +99,7 @@ export async function saveOptimizedImage(file: File): Promise<string> {
     const objectPath = `uploads/${unique}`;
     const { error: uploadError } = await supabase.storage.from(bucket).upload(objectPath, optimizedBuffer, {
       contentType: 'image/webp',
+      cacheControl: '31536000',
       upsert: false,
     });
     if (uploadError) throw uploadError;
